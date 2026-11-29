@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
@@ -19,6 +19,12 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   title: "KEYRA — Verified Homes. Zero Brokerage. Direct Connect.",
@@ -42,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable}`}>
-      <body className="min-h-screen flex flex-col bg-[#F8F9FF] text-slate-900 pb-16 md:pb-0">
+      <body className="min-h-screen flex flex-col bg-[#F8F9FF] text-slate-900 pb-16 md:pb-0 overflow-x-hidden">
         <QueryProvider>
           <AuthProvider>
             <Navbar />

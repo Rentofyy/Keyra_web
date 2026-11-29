@@ -1,11 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { PUNE_WEST_LOCALITIES } from "@/lib/constants";
 import { KeyraLogo } from "@/components/common/keyra-logo";
 import { ShieldCheck, MapPin, Phone, Mail, Award } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+  const isWizard = pathname?.startsWith("/owner/properties/new");
+
   return (
-    <footer className="border-t border-slate-800 bg-[#060C18] text-white">
+    <footer className={`border-t border-slate-800 bg-[#060C18] text-white ${isWizard ? "hidden md:block" : ""}`}>
       {/* Upper Footer: Value Props */}
       <div className="border-b border-slate-800/80 py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -65,6 +71,9 @@ export function Footer() {
               KEYRA is Pune&apos;s premier managed real estate rental marketplace. We replace broker harassment with verified homes, scheduled physical visits, and digital rental agreements.
             </p>
             <div className="pt-2 text-xs text-slate-400 space-y-1">
+              <p className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-[#C5A059]" /> Pune, Maharashtra, India
+              </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-[#C5A059]" /> support@keyra.in
               </p>

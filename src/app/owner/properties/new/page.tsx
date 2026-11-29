@@ -447,12 +447,12 @@ export default function NewPropertyWizardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-3xl px-3 sm:px-6 py-4 sm:py-10">
       {/* Wizard Header */}
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <Link
           href="/owner/dashboard"
-          className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 mb-3"
+          className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 mb-2 sm:mb-3"
         >
           <ArrowLeft className="h-4 w-4 mr-1" /> Back to Owner Dashboard
         </Link>
@@ -479,17 +479,17 @@ export default function NewPropertyWizardPage() {
         {/* Step 0: Plan Selection Header */}
         {step === 0 && (
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
               <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-[#060C18]">
                 Step 1: Choose Listing Plan
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-[#C5A059] border border-[#C5A059]/30">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-[#C5A059] border border-[#C5A059]/30 self-start sm:self-auto">
                 <Sparkles className="h-3.5 w-3.5" /> ₹500 Cashback on Rent Out
               </span>
             </div>
 
             {/* Light Amber Notice Banner */}
-            <div className="flex items-start gap-3 rounded-2xl bg-[#FFFBEB] p-3.5 border border-[#FDE68A] text-xs text-[#92400E] mb-3">
+            <div className="flex items-start gap-3 rounded-2xl bg-[#FFFBEB] p-3 sm:p-3.5 border border-[#FDE68A] text-xs text-[#92400E] mb-3">
               <Info className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 Please select a listing plan before filling out property details. You can start with our 100% Free plan or boost visibility with verified plans.
@@ -497,7 +497,7 @@ export default function NewPropertyWizardPage() {
             </div>
 
             {/* Zero Brokerage Trust Banner */}
-            <div className="flex items-center gap-2.5 rounded-xl bg-amber-50/60 p-3 border border-amber-200/80 text-xs font-bold text-amber-900 mb-6">
+            <div className="flex items-center gap-2.5 rounded-xl bg-amber-50/60 p-3 border border-amber-200/80 text-xs font-bold text-amber-900 mb-4 sm:mb-6">
               <ShieldCheck className="h-4 w-4 text-[#C5A059] shrink-0" />
               <span>100% Zero Brokerage Assured • Direct Inquiries via KEYRA</span>
             </div>
@@ -507,16 +507,16 @@ export default function NewPropertyWizardPage() {
         {/* Steps 1-4 Header & Stepper */}
         {step >= 1 && step <= 4 && (
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 sm:mb-3">
               <div>
-                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#060C18]">
+                <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-[#060C18]">
                   List Your Property
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                   Connect with verified tenants in Pune West. Zero Brokerage.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 self-start sm:self-auto">
                 {/* Active Plan Tag with Change Plan Button */}
                 <div className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800 border border-slate-200">
                   <span className="text-slate-500 font-normal">Plan:</span>
@@ -549,8 +549,71 @@ export default function NewPropertyWizardPage() {
               </div>
             </div>
 
-            {/* Step Indicator */}
-            <div className="mt-4 grid grid-cols-4 gap-2">
+            {/* Mobile Dynamic Stepper & Progress Bar */}
+            <div className="sm:hidden mt-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+              <div className="flex items-center justify-between text-xs mb-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#060C18] text-[10px] font-bold text-white">
+                    {step}
+                  </span>
+                  <span className="font-extrabold text-[#060C18]">
+                    {[
+                      "Property Location",
+                      "Configuration & Pricing",
+                      "Amenities & Rules",
+                      "Photos & Documents",
+                    ][step - 1]}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-[#C5A059]">
+                  Step {step} of 4
+                </span>
+              </div>
+              <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#060C18] to-[#C5A059] transition-all duration-300 rounded-full"
+                  style={{ width: `${(step / 4) * 100}%` }}
+                />
+              </div>
+              {/* Compact Step Dots */}
+              <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-100 text-[10px]">
+                {[
+                  { num: 1, label: "Location" },
+                  { num: 2, label: "Config" },
+                  { num: 3, label: "Amenities" },
+                  { num: 4, label: "Photos" },
+                ].map((s) => (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => {
+                      if (step > s.num) setStep(s.num);
+                    }}
+                    className={`flex items-center gap-1 font-semibold ${
+                      step === s.num
+                        ? "text-[#060C18] font-bold"
+                        : step > s.num
+                        ? "text-emerald-600"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        step === s.num
+                          ? "bg-[#C5A059]"
+                          : step > s.num
+                          ? "bg-emerald-500"
+                          : "bg-slate-300"
+                      }`}
+                    />
+                    <span>{s.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Desktop Step Indicator */}
+            <div className="hidden sm:grid sm:grid-cols-4 gap-2 mt-4">
               {[
                 { num: 1, label: "Location" },
                 { num: 2, label: "Config & Rent" },
@@ -774,11 +837,11 @@ export default function NewPropertyWizardPage() {
       {/* FORM STEPS 1 to 4 */}
       {/* ========================================================================= */}
       {step >= 1 && step <= 4 && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-card">
+        <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-8 shadow-card">
           {/* Step 1: Location */}
           {step === 1 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#060C18]">
+            <div className="space-y-4 sm:space-y-5">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#060C18]">
                 Step 1: Property Location & Locality
               </h2>
 
@@ -789,7 +852,7 @@ export default function NewPropertyWizardPage() {
                 <select
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                 >
                   {PUNE_WEST_LOCALITIES.map((loc) => (
                     <option key={loc} value={loc}>
@@ -809,7 +872,7 @@ export default function NewPropertyWizardPage() {
                   placeholder="e.g. Kasturi The Balmoral Riverside"
                   value={societyName}
                   onChange={(e) => setSocietyName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
 
@@ -823,11 +886,11 @@ export default function NewPropertyWizardPage() {
                   placeholder="e.g. Flat 402, Tower B, Near Orchid School, Balewadi High Street"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 flex items-start gap-3">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:p-4 text-xs text-slate-600 flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-slate-800">Accurate Geotagging:</strong>
@@ -838,8 +901,12 @@ export default function NewPropertyWizardPage() {
                 </div>
               </div>
 
-              <div className="flex justify-between pt-4 border-t border-slate-100">
-                <Button variant="outline" onClick={() => setStep(0)}>
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-slate-100">
+                <Button
+                  variant="outline"
+                  onClick={() => setStep(0)}
+                  className="w-full sm:w-auto h-11 sm:h-10 text-xs sm:text-sm font-semibold order-2 sm:order-1"
+                >
                   <ArrowLeft className="h-4 w-4 mr-2" /> Back to Plan Selection
                 </Button>
                 <Button
@@ -851,9 +918,10 @@ export default function NewPropertyWizardPage() {
                     }
                     setStep(2);
                   }}
-                  className="font-bold shadow-gold px-6"
+                  className="w-full sm:w-auto h-12 sm:h-10 font-bold shadow-gold px-6 text-sm order-1 sm:order-2 flex items-center justify-center gap-2"
                 >
-                  Next: Configuration & Pricing <ArrowRight className="h-4 w-4 ml-2" />
+                  <span>Next: Configuration & Pricing</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -861,12 +929,12 @@ export default function NewPropertyWizardPage() {
 
           {/* Step 2: Configuration & Pricing */}
           {step === 2 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#060C18]">
+            <div className="space-y-4 sm:space-y-5">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#060C18]">
                 Step 2: Configuration & Pricing
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Property Category *
@@ -874,7 +942,7 @@ export default function NewPropertyWizardPage() {
                   <select
                     value={propertyCategory}
                     onChange={(e) => setPropertyCategory(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   >
                     <option value="APARTMENT">Apartment / Flat</option>
                     <option value="VILLA">Independent Villa</option>
@@ -891,7 +959,7 @@ export default function NewPropertyWizardPage() {
                   <select
                     value={buildingStructure}
                     onChange={(e) => setBuildingStructure(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   >
                     <option value="LOW_RISE">Low-Rise (1 - 4 Floors)</option>
                     <option value="MID_RISE">Mid-Rise (5 - 15 Floors)</option>
@@ -900,7 +968,7 @@ export default function NewPropertyWizardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     BHK Type *
@@ -908,7 +976,7 @@ export default function NewPropertyWizardPage() {
                   <select
                     value={bhkType}
                     onChange={(e) => setBhkType(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   >
                     <option value="1_RK">1 RK</option>
                     <option value="1_BHK">1 BHK</option>
@@ -925,7 +993,7 @@ export default function NewPropertyWizardPage() {
                   <select
                     value={furnishingStatus}
                     onChange={(e) => setFurnishingStatus(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   >
                     <option value="UNFURNISHED">Unfurnished</option>
                     <option value="SEMI_FURNISHED">Semi-Furnished</option>
@@ -934,9 +1002,9 @@ export default function NewPropertyWizardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700">
                     Carpet (sqft)
                   </label>
                   <input
@@ -948,12 +1016,12 @@ export default function NewPropertyWizardPage() {
                         e.target.value === "" ? "" : Number(e.target.value)
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700">
                     Floor No.
                   </label>
                   <input
@@ -965,12 +1033,12 @@ export default function NewPropertyWizardPage() {
                         e.target.value === "" ? "" : Number(e.target.value)
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700">
                     Total Floors
                   </label>
                   <input
@@ -982,12 +1050,12 @@ export default function NewPropertyWizardPage() {
                         e.target.value === "" ? "" : Number(e.target.value)
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 border-t border-slate-100 pt-4">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Monthly Rent (₹) *
@@ -1006,7 +1074,7 @@ export default function NewPropertyWizardPage() {
                           e.target.value === "" ? "" : Number(e.target.value)
                         )
                       }
-                      className="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1029,15 +1097,19 @@ export default function NewPropertyWizardPage() {
                           e.target.value === "" ? "" : Number(e.target.value)
                         )
                       }
-                      className="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-[#C5A059] focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-between pt-4 border-t border-slate-100">
-                <Button variant="outline" onClick={() => setStep(1)}>
-                  <ArrowLeft className="h-4 w-4 mr-2" /> Back
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-slate-100">
+                <Button
+                  variant="outline"
+                  onClick={() => setStep(1)}
+                  className="w-full sm:w-auto h-11 sm:h-10 text-xs sm:text-sm font-semibold order-2 sm:order-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Back to Location
                 </Button>
                 <Button
                   variant="gold"
@@ -1048,9 +1120,10 @@ export default function NewPropertyWizardPage() {
                     }
                     setStep(3);
                   }}
-                  className="font-bold shadow-gold px-6"
+                  className="w-full sm:w-auto h-12 sm:h-10 font-bold shadow-gold px-6 text-sm order-1 sm:order-2 flex items-center justify-center gap-2"
                 >
-                  Next: Amenities <ArrowRight className="h-4 w-4 ml-2" />
+                  <span>Next: Amenities & Society</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -1058,8 +1131,8 @@ export default function NewPropertyWizardPage() {
 
           {/* Step 3: Amenities & Preferences */}
           {step === 3 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#060C18]">
+            <div className="space-y-4 sm:space-y-5">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#060C18]">
                 Step 3: Amenities & Society Features
               </h2>
 
@@ -1067,7 +1140,7 @@ export default function NewPropertyWizardPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-2">
                   Available Amenities
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     "Power Backup",
                     "Gated Security",
@@ -1099,7 +1172,7 @@ export default function NewPropertyWizardPage() {
                             active ? "text-[#006A61]" : "text-slate-300"
                           }`}
                         />
-                        <span>{amenity}</span>
+                        <span className="truncate">{amenity}</span>
                       </button>
                     );
                   })}
@@ -1115,20 +1188,25 @@ export default function NewPropertyWizardPage() {
                   placeholder="e.g. Family or working professionals preferred. Vegetarians preferred."
                   value={rules}
                   onChange={(e) => setRules(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#C5A059] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-between pt-4 border-t border-slate-100">
-                <Button variant="outline" onClick={() => setStep(2)}>
-                  <ArrowLeft className="h-4 w-4 mr-2" /> Back
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-slate-100">
+                <Button
+                  variant="outline"
+                  onClick={() => setStep(2)}
+                  className="w-full sm:w-auto h-11 sm:h-10 text-xs sm:text-sm font-semibold order-2 sm:order-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Back to Config & Rent
                 </Button>
                 <Button
                   variant="gold"
                   onClick={() => setStep(4)}
-                  className="font-bold shadow-gold px-6"
+                  className="w-full sm:w-auto h-12 sm:h-10 font-bold shadow-gold px-6 text-sm order-1 sm:order-2 flex items-center justify-center gap-2"
                 >
-                  Next: Photos & Verification <ArrowRight className="h-4 w-4 ml-2" />
+                  <span>Next: Photos & Verification</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -1136,12 +1214,12 @@ export default function NewPropertyWizardPage() {
 
           {/* Step 4: Photos & Verification */}
           {step === 4 && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="font-heading text-lg font-bold text-[#060C18]">
+            <div className="space-y-5 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <h2 className="font-heading text-base sm:text-lg font-bold text-[#060C18]">
                   Step 4: Upload Photos & Verification Document
                 </h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700 self-start sm:self-auto">
                   Plan Quota: {selectedPlan.maxPhotos} Photos
                 </span>
               </div>
@@ -1151,8 +1229,8 @@ export default function NewPropertyWizardPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
                   Property Photographs (Up to {selectedPlan.maxPhotos} photos for {selectedPlan.name})
                 </label>
-                <div className="rounded-2xl border-2 border-dashed border-slate-200 p-6 text-center hover:border-[#C5A059] transition-colors bg-slate-50">
-                  <Upload className="mx-auto h-8 w-8 text-slate-400" />
+                <div className="rounded-2xl border-2 border-dashed border-slate-200 p-4 sm:p-6 text-center hover:border-[#C5A059] transition-colors bg-slate-50">
+                  <Upload className="mx-auto h-7 sm:h-8 w-7 sm:w-8 text-slate-400" />
                   <p className="mt-2 text-xs font-bold text-slate-700">
                     Drag and drop property photos, or browse files
                   </p>
@@ -1164,7 +1242,7 @@ export default function NewPropertyWizardPage() {
                     multiple
                     accept="image/*"
                     onChange={handlePhotoSelect}
-                    className="mt-4 text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-[#060C18] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0A1528]"
+                    className="mt-3 sm:mt-4 text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-[#060C18] file:px-3 sm:file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0A1528] max-w-full"
                   />
                 </div>
 
@@ -1184,14 +1262,14 @@ export default function NewPropertyWizardPage() {
 
               {/* Verification Document */}
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Ownership Verification Document
                   </label>
                   <select
                     value={documentType}
                     onChange={(e) => setDocumentType(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-[#C5A059] focus:outline-none"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-base sm:text-xs font-semibold text-slate-800 focus:border-[#C5A059] focus:outline-none"
                   >
                     <option value="UTILITY_BILL">Electricity / Water Bill</option>
                     <option value="OWNERSHIP_PROOF">Index II / Sale Deed</option>
@@ -1199,9 +1277,9 @@ export default function NewPropertyWizardPage() {
                     <option value="GOVERNMENT_ID">Owner Government ID</option>
                   </select>
                 </div>
-                <div className="rounded-2xl border border-slate-200 p-4 bg-slate-50 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-6 w-6 text-[#006A61]" />
+                <div className="rounded-2xl border border-slate-200 p-3.5 sm:p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <FileText className="h-6 w-6 text-[#006A61] shrink-0 mt-0.5 sm:mt-0" />
                     <div>
                       <p className="text-xs font-bold text-slate-800">
                         {selectedDoc ? selectedDoc.name : "Select Document (PDF, JPG, PNG up to 15MB)"}
@@ -1211,7 +1289,7 @@ export default function NewPropertyWizardPage() {
                       </p>
                     </div>
                   </div>
-                  <label className="cursor-pointer rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                  <label className="cursor-pointer rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 text-center self-start sm:self-auto shrink-0">
                     Browse
                     <input
                       type="file"
@@ -1224,7 +1302,7 @@ export default function NewPropertyWizardPage() {
               </div>
 
               {/* Zero Brokerage & Cashback Box */}
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 space-y-1">
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 sm:p-4 text-xs text-amber-900 space-y-1">
                 <strong className="font-extrabold flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-[#C5A059]" /> ₹500 Direct Account Cashback Guarantee
                 </strong>
@@ -1233,15 +1311,19 @@ export default function NewPropertyWizardPage() {
                 </p>
               </div>
 
-              <div className="flex justify-between pt-4 border-t border-slate-100">
-                <Button variant="outline" onClick={() => setStep(3)}>
-                  <ArrowLeft className="h-4 w-4 mr-2" /> Back
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-slate-100">
+                <Button
+                  variant="outline"
+                  onClick={() => setStep(3)}
+                  className="w-full sm:w-auto h-11 sm:h-10 text-xs sm:text-sm font-semibold order-2 sm:order-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Back to Amenities
                 </Button>
                 <Button
                   variant="gold"
                   disabled={isSubmitting}
                   onClick={handleReviewAndPost}
-                  className="font-bold shadow-gold px-8 h-11"
+                  className="w-full sm:w-auto h-12 sm:h-11 font-bold shadow-gold px-8 text-sm order-1 sm:order-2 flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -1265,16 +1347,16 @@ export default function NewPropertyWizardPage() {
       {/* CONFIRM YOUR LISTING PLAN MODAL (Matching Mobile App Screenshots 2, 3, 4) */}
       {/* ========================================================================= */}
       {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="max-w-xl w-full max-h-[92vh] bg-white rounded-3xl overflow-hidden flex flex-col shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="max-w-xl w-full max-h-[92vh] bg-white rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border border-slate-200">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[#B45309]">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-heading text-lg font-extrabold text-[#060C18]">
+                  <h3 className="font-heading text-base sm:text-lg font-extrabold text-[#060C18]">
                     Confirm Your Listing Plan
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -1292,7 +1374,7 @@ export default function NewPropertyWizardPage() {
             </div>
 
             {/* Modal Body - Plans List */}
-            <div className="overflow-y-auto px-6 py-4 space-y-3.5 flex-1">
+            <div className="overflow-y-auto px-3.5 sm:px-6 py-3 sm:py-4 space-y-3 flex-1">
               <div className="text-[11px] font-bold tracking-wider uppercase text-slate-500">
                 SELECT / CONFIRM PLAN
               </div>
@@ -1307,7 +1389,7 @@ export default function NewPropertyWizardPage() {
                   <div
                     key={plan.code}
                     onClick={() => setTempModalPlan(plan)}
-                    className={`cursor-pointer rounded-2xl p-4 transition-all border ${
+                    className={`cursor-pointer rounded-2xl p-3.5 sm:p-4 transition-all border ${
                       isSelected
                         ? isCare
                           ? "border-2 border-[#C5A059] bg-[#FDFBF7] shadow-sm"
@@ -1319,7 +1401,7 @@ export default function NewPropertyWizardPage() {
                   >
                     {/* Header Row: Radio + Title + Badge + Price */}
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2 sm:gap-2.5">
                         <div
                           className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${
                             isSelected
@@ -1373,7 +1455,7 @@ export default function NewPropertyWizardPage() {
                     </div>
 
                     {/* Features list in modal */}
-                    <div className="mt-3 pl-6 space-y-1">
+                    <div className="mt-2.5 sm:mt-3 pl-6 space-y-1">
                       {plan.benefits.map((benefit, bIdx) => (
                         <div
                           key={bIdx}
@@ -1391,7 +1473,7 @@ export default function NewPropertyWizardPage() {
 
             {/* Wallet Discount Breakdown for Care Plan */}
             {tempModalPlan.code === "OWNER_CARE" && walletCashBalance > 0 && (
-              <div className="mx-6 mb-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs space-y-1.5 text-slate-800">
+              <div className="mx-3.5 sm:mx-6 mb-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3 sm:p-3.5 text-xs space-y-1.5 text-slate-800">
                 <div className="flex justify-between items-center text-slate-500">
                   <span>Regular Listing Price</span>
                   <span className="line-through">₹2,999</span>
@@ -1411,7 +1493,7 @@ export default function NewPropertyWizardPage() {
             )}
 
             {/* Modal Footer with Action Buttons */}
-            <div className="p-6 border-t border-slate-100 bg-slate-50/50 space-y-2">
+            <div className="p-3.5 sm:p-6 border-t border-slate-100 bg-slate-50/50 space-y-2">
               <button
                 type="button"
                 disabled={isSubmitting}

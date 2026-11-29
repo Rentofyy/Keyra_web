@@ -73,8 +73,11 @@
   * {
     @apply border-border;
   }
+  html,
   body {
     @apply bg-[#F8F9FF] text-slate-900 antialiased font-sans selection:bg-[#C5A059] selection:text-[#0F1E36];
+    overflow-x: hidden;
+    max-width: 100vw;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;
