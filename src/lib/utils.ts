@@ -46,6 +46,40 @@ export function formatDate(dateString?: string): string {
 }
 
 /**
+ * Authoritative Live Razorpay Merchant Key ID.
+ * Matches Cloud Run backend credentials and Razorpay production KYC account.
+ */
+export const RAZORPAY_LIVE_KEY_ID = "rzp_live_U655L4EI5K7k6t";
+
+/**
+ * Resolves the valid active Razorpay key ID.
+ * Filters out legacy test keys, placeholder values, and revoked merchant keys (e.g. rzp_live_Tz90q04o9KGn3l).
+ */
+export function getActiveRazorpayKeyId(serverKeyId?: string | null): string {
+  const invalidKeys = [
+    "rzp_test_TuuEAa58npPSlK",
+    "rzp_live_Tz90q04o9KGn3l",
+    "placeholder",
+    "your_key",
+  ];
+
+  if (serverKeyId && !invalidKeys.some((inv) => serverKeyId.includes(inv))) {
+    return serverKeyId;
+  }
+
+  const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+  if (
+    envKey &&
+    !invalidKeys.some((inv) => envKey.includes(inv)) &&
+    !envKey.startsWith("rzp_test")
+  ) {
+    return envKey;
+  }
+
+  return RAZORPAY_LIVE_KEY_ID;
+}
+
+/**
  * Dynamically loads the official Razorpay Checkout v1 script if not already present.
  */
 export function loadRazorpayScript(): Promise<boolean> {

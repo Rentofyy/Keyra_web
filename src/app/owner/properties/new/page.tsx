@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
 import { PUNE_WEST_LOCALITIES } from "@/lib/constants";
 import { formatBhk } from "@/lib/property-helper";
-import { loadRazorpayScript } from "@/lib/utils";
+import { loadRazorpayScript, getActiveRazorpayKeyId } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Building2,
@@ -354,12 +354,18 @@ export default function NewPropertyWizardPage() {
           }
         }
 
-        const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-        const razorpayKey =
-          checkoutData?.keyId ||
-          (envKey && !envKey.includes("placeholder")
-            ? envKey
-            : "rzp_live_U655L4EI5K7k6t");
+        if (!checkoutData?.orderId || !checkoutData.orderId.startsWith("order_")) {
+          setIsConfirmModalOpen(false);
+          setDismissedPaymentWarning(
+            `Unable to initialize payment order with gateway. Your property has been saved under KEYRA FREE. You can upgrade to ${planToConfirm.name} anytime from your Owner Dashboard.`
+          );
+          setActivePaidPlan(CANONICAL_PLANS[0]);
+          setStep(5);
+          setIsSubmitting(false);
+          return;
+        }
+
+        const razorpayKey = getActiveRazorpayKeyId(checkoutData?.keyId);
 
         const options: any = {
           key: razorpayKey,

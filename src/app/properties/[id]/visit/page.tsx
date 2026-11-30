@@ -8,7 +8,7 @@ import { apiClient } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { PropertyDetail } from "@/types/property";
 import { normalizeProperty, formatBhk, deriveLocality, getPropertyPhotos } from "@/lib/property-helper";
-import { formatRent, formatCurrency, loadRazorpayScript } from "@/lib/utils";
+import { formatRent, formatCurrency, loadRazorpayScript, getActiveRazorpayKeyId } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Calendar,
@@ -89,12 +89,13 @@ export default function PropertyVisitPage() {
         return;
       }
 
-      const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      const razorpayKey =
-        checkoutData?.keyId ||
-        (envKey && !envKey.includes("placeholder")
-          ? envKey
-          : "rzp_live_U655L4EI5K7k6t");
+      if (!checkoutData?.orderId || !checkoutData.orderId.startsWith("order_")) {
+        alert("Failed to initiate secure visit payment order with Razorpay. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      const razorpayKey = getActiveRazorpayKeyId(checkoutData?.keyId);
 
       const logoUrl =
         typeof window !== "undefined"
@@ -103,12 +104,12 @@ export default function PropertyVisitPage() {
 
       const options: any = {
         key: razorpayKey,
-        amount: checkoutData?.amountInSubunits || 3900, // ₹39 in paise
+        amount: checkoutData?.amountInPaise || checkoutData?.amountInSubunits || 3900, // ₹39 in paise
         currency: checkoutData?.currency || "INR",
         name: "KEYRA",
         description: `Guided Tour Visit Fee (₹39) - ${property?.societyName || property?.title || "Property"}`,
         image: logoUrl,
-        order_id: checkoutData?.orderId,
+        order_id: checkoutData.orderId,
         prefill: {
           name: user?.fullName || "Valued Customer",
           contact: user?.phoneNumber || "",

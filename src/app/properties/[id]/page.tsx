@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/api-client";
 import { PropertyDetail } from "@/types/property";
-import { formatCurrency, formatRent, formatSqft, loadRazorpayScript } from "@/lib/utils";
+import { formatCurrency, formatRent, formatSqft, loadRazorpayScript, getActiveRazorpayKeyId } from "@/lib/utils";
 import {
   formatBhk,
   formatFurnishing,
@@ -155,12 +155,13 @@ export default function PropertyDetailPage() {
         return;
       }
 
-      const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      const razorpayKey =
-        checkoutData?.keyId ||
-        (envKey && !envKey.includes("placeholder")
-          ? envKey
-          : "rzp_live_U655L4EI5K7k6t");
+      if (!checkoutData?.orderId || !checkoutData.orderId.startsWith("order_")) {
+        alert("Failed to initiate secure visit payment order with Razorpay. Please try again.");
+        setIsSchedulingVisit(false);
+        return;
+      }
+
+      const razorpayKey = getActiveRazorpayKeyId(checkoutData?.keyId);
 
       const logoUrl =
         typeof window !== "undefined"
@@ -169,12 +170,12 @@ export default function PropertyDetailPage() {
 
       const options: any = {
         key: razorpayKey,
-        amount: checkoutData?.amountInSubunits || 3900, // ₹39 in paise
+        amount: checkoutData?.amountInPaise || checkoutData?.amountInSubunits || 3900, // ₹39 in paise
         currency: checkoutData?.currency || "INR",
         name: "KEYRA",
         description: `Guided Tour Visit Fee (₹39) - ${property?.societyName || property?.title || "Property"}`,
         image: logoUrl,
-        order_id: checkoutData?.orderId,
+        order_id: checkoutData.orderId,
         prefill: {
           name: user?.fullName || "Valued Customer",
           contact: user?.phoneNumber || "",

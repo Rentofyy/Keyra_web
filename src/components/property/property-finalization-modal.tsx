@@ -10,7 +10,7 @@ import {
   FinalizationInitiatePayload,
   FinalizationVerifyPayload,
 } from "@/types/property";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getActiveRazorpayKeyId, loadRazorpayScript } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   X,
@@ -83,8 +83,7 @@ export function PropertyFinalizationModal({
         if (err.response?.status === 404) {
           // Backend is running legacy single-phase API (e.g. deployed Cloud Run container)
           // Gracefully initialize standard ₹9,999 checkout state for backwards-compatibility
-          const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-          const validKey = envKey && !envKey.includes("placeholder") ? envKey : "rzp_live_U655L4EI5K7k6t";
+          const validKey = getActiveRazorpayKeyId();
           setCheckoutData({
             orderId: `ORD-KEYRA-${property.id.substring(0, 8)}`,
             amountInPaise: 999900,
@@ -169,21 +168,6 @@ export function PropertyFinalizationModal({
     fetchCheckoutCalculation(enabled);
   };
 
-  // Dynamically load Razorpay SDK
-  const loadRazorpayScript = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (typeof window !== "undefined" && window.Razorpay) {
-        resolve(true);
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
 
   // Perform authoritative backend verification
   const executeBackendVerification = async (verifyPayload: FinalizationVerifyPayload) => {
@@ -248,13 +232,11 @@ export function PropertyFinalizationModal({
         throw new Error("Unable to load Razorpay payment gateway. Please check your internet connection and retry.");
       }
 
-      const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      const razorpayKey =
-        checkoutData.keyId && !checkoutData.keyId.includes("placeholder")
-          ? checkoutData.keyId
-          : envKey && !envKey.includes("placeholder")
-          ? envKey
-          : "rzp_live_U655L4EI5K7k6t";
+      if (!checkoutData.orderId || !checkoutData.orderId.startsWith("order_")) {
+        throw new Error("Unable to create secure payment order with Razorpay. Please refresh and try again.");
+      }
+
+      const razorpayKey = getActiveRazorpayKeyId(checkoutData.keyId);
 
       const logoUrl =
         typeof window !== "undefined"
@@ -268,6 +250,7 @@ export function PropertyFinalizationModal({
         name: "KEYRA",
         description: "KEYRA Service & Deal Closure Fee",
         image: logoUrl,
+        order_id: checkoutData.orderId,
         prefill: {
           name: user?.fullName || "Valued Customer",
           email: user?.email || "customer@keyra.in",
@@ -312,9 +295,6 @@ export function PropertyFinalizationModal({
         },
       };
 
-      if (checkoutData.orderId && checkoutData.orderId.startsWith("order_")) {
-        options.order_id = checkoutData.orderId;
-      }
 
       const rzp = new window.Razorpay(options);
       rzp.on("payment.failed", (resp: any) => {
