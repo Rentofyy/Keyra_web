@@ -84,7 +84,7 @@ export function PropertyFinalizationModal({
           // Backend is running legacy single-phase API (e.g. deployed Cloud Run container)
           // Gracefully initialize standard ₹9,999 checkout state for backwards-compatibility
           const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-          const validKey = envKey && !envKey.includes("placeholder") ? envKey : "rzp_test_TuuEAa58npPSlK";
+          const validKey = envKey && !envKey.includes("placeholder") ? envKey : "rzp_live_U655L4EI5K7k6t";
           setCheckoutData({
             orderId: `ORD-KEYRA-${property.id.substring(0, 8)}`,
             amountInPaise: 999900,
@@ -254,7 +254,7 @@ export function PropertyFinalizationModal({
           ? checkoutData.keyId
           : envKey && !envKey.includes("placeholder")
           ? envKey
-          : "rzp_test_TuuEAa58npPSlK";
+          : "rzp_live_U655L4EI5K7k6t";
 
       const logoUrl =
         typeof window !== "undefined"

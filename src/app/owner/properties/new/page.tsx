@@ -70,9 +70,9 @@ const CANONICAL_PLANS: PlanDefinition[] = [
   {
     code: "OWNER_SMART",
     name: "KEYRA SMART",
-    price: 99,
-    originalPrice: 499,
-    discountBadge: "80% OFF",
+    price: 1499,
+    originalPrice: 1999,
+    discountBadge: "25% OFF",
     badge: "TOP RANKING",
     badgeType: "smart",
     billingPeriod: "one_time",
@@ -82,6 +82,7 @@ const CANONICAL_PLANS: PlanDefinition[] = [
     summary: "Top Locality Search Ranking • 8 HD Photos • 1 Video (30s)",
     benefits: [
       "Top Locality Search Ranking & High-Visibility Boost",
+      "Personal relationship manager",
       "Up to 8 HD Photos + 1 Walkthrough Video (30s)",
       "Up to 5 Ownership Verification Documents",
       "High-intent tenant inquiries coordinated by KEYRA",
@@ -103,6 +104,8 @@ const CANONICAL_PLANS: PlanDefinition[] = [
     summary: "Dedicated Relationship Manager • 16 HD Photos • 2 Videos (30s) • Move-In/Out Inspection",
     benefits: [
       "KEYRA EXCLUSIVE Top Priority Ranking & Trust Badge",
+      "Social media marketing of your property",
+      "Property promotion on website",
       "100% Ad-Free VIP Experience (No Ads)",
       "Professional Property Videography – Premium HD video shoot",
       "Dedicated Relationship Manager & Sales Support",
@@ -356,7 +359,7 @@ export default function NewPropertyWizardPage() {
           checkoutData?.keyId ||
           (envKey && !envKey.includes("placeholder")
             ? envKey
-            : "rzp_test_TuuEAa58npPSlK");
+            : "rzp_live_U655L4EI5K7k6t");
 
         const options: any = {
           key: razorpayKey,

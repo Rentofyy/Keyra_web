@@ -17,7 +17,7 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
     sections: [
       {
         heading: "1. Acceptance of Terms",
-        body: "By accessing or using the KEYRA platform (website, mobile applications, and physical concierge services), you agree to be bound by these Terms of Service. KEYRA is owned and operated by Johnson Abraham (Individual Merchant), operating under the trade name KEYRA in Pune, Maharashtra.",
+        body: "By accessing or using the KEYRA platform (website, mobile applications, and physical concierge services), you agree to be bound by these Terms of Service. KEYRA is owned and operated by Johnson Abraham (Individual Merchant), operating under the trade name KEYRA in Pune, Maharashtra, India.",
       },
       {
         heading: "2. Zero Brokerage Guarantee",
@@ -70,8 +70,8 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
         body: "KEYRA Care Plan subscriptions may be cancelled within 7 days of activation for a full refund if no maintenance service or deep cleaning dispatch has been utilized.",
       },
       {
-        heading: "2. Visit Refill Pack Policy",
-        body: "Visit refill packs (₹99) are valid for 90 days. Unused visit credits are non-refundable once activated.",
+        heading: "2. Property Visit Policy",
+        body: "Scheduled property visits carry a nominal fee of ₹39 to eliminate non-serious visits and dispatch verified field executives. Unused visit credits have no expiry date and remain valid until utilized.",
       },
       {
         heading: "3. Owner Cashback Rewards",
@@ -108,7 +108,7 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
         body: "KEYRA (operated by Johnson Abraham, Individual Merchant) provides digital SaaS software for rental property listing management and on-site field concierge services in Pune, Maharashtra. We do not sell or ship physical packaged goods requiring postal courier delivery. All services are fulfilled digitally through our platform and via scheduled on-site field visits.",
       },
       {
-        heading: "2. Digital Listing Package Activation (₹99 - ₹2,999)",
+        heading: "2. Digital Listing Package Activation (₹1,499 - ₹2,999)",
         body: "Upon completing online payment via Razorpay, your property listing package is activated immediately. Once basic property address and photographic proof are verified by our operations desk (typically within 1 to 2 hours), your listing goes live across KEYRA's search discovery index and interactive map view.",
       },
       {
@@ -144,7 +144,7 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
       },
       {
         heading: "2. Itemized Platform Service Fees",
-        body: "All fees processed through Razorpay represent nominal, fixed charges for digital software hosting, field executive accompaniment, and document drafting:\n• Field Visit Coordination Fee: ₹39 (operational fee for physical accompaniment and anti-spam protection).\n• KEYRA Smart Listing Package: ₹99 (one-time SaaS listing enhancement and high-definition photography).\n• KEYRA Care Complete Listing Package: ₹2,999 (one-time comprehensive concierge with dedicated relationship manager, carpet area audit, and videography).\n• Assisted Deal Closure Concierge: ₹9,999 (legal lease drafting on stamp paper and move-in inspection).",
+        body: "All fees processed through Razorpay represent nominal, fixed charges for digital software hosting, field executive accompaniment, and document drafting:\n• Field Visit Coordination Fee: ₹39 (operational fee for physical accompaniment and anti-spam protection).\n• KEYRA Smart Listing Package: ₹1,499 (one-time SaaS listing enhancement and high-definition photography).\n• KEYRA Care Complete Listing Package: ₹2,999 (one-time comprehensive concierge with dedicated relationship manager, carpet area audit, and videography).\n• Assisted Deal Closure Concierge: ₹9,999 (legal lease drafting on stamp paper and move-in inspection).",
       },
       {
         heading: "3. Invoicing & Taxes",
@@ -211,7 +211,7 @@ export default async function LegalPage({
           <a href="mailto:support@keyra.in" className="underline font-bold">
             support@keyra.in
           </a>
-          , Balewadi High Street, Pune, Maharashtra 411045.
+          , Balewadi High Street, Pune, Maharashtra 411045 (+91 9699720798).
         </div>
       </div>
     </div>

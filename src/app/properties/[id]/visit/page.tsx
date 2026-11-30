@@ -71,11 +71,30 @@ export default function PropertyVisitPage() {
         return;
       }
 
+      // Initiate official Razorpay order with backend
+      let checkoutData: any = null;
+      try {
+        const checkoutRes = await apiClient.post<any>("/tenant/visits/checkout", {
+          amount: 39.0,
+          packageType: "SINGLE_VISIT",
+          propertyId,
+          useWalletCash: false,
+        });
+        checkoutData = checkoutRes.data;
+      } catch (checkoutErr: any) {
+        console.error("Visit checkout initiation error:", checkoutErr);
+        const errMsg = checkoutErr.response?.data?.message || "Failed to initiate visit payment order.";
+        alert(errMsg);
+        setIsSubmitting(false);
+        return;
+      }
+
       const envKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       const razorpayKey =
-        envKey && !envKey.includes("placeholder")
+        checkoutData?.keyId ||
+        (envKey && !envKey.includes("placeholder")
           ? envKey
-          : "rzp_test_TuuEAa58npPSlK";
+          : "rzp_live_U655L4EI5K7k6t");
 
       const logoUrl =
         typeof window !== "undefined"
@@ -84,11 +103,12 @@ export default function PropertyVisitPage() {
 
       const options: any = {
         key: razorpayKey,
-        amount: 3900, // ₹39 in paise
-        currency: "INR",
+        amount: checkoutData?.amountInSubunits || 3900, // ₹39 in paise
+        currency: checkoutData?.currency || "INR",
         name: "KEYRA",
         description: `Guided Tour Visit Fee (₹39) - ${property?.societyName || property?.title || "Property"}`,
         image: logoUrl,
+        order_id: checkoutData?.orderId,
         prefill: {
           name: user?.fullName || "Valued Customer",
           contact: user?.phoneNumber || "",
@@ -104,6 +124,14 @@ export default function PropertyVisitPage() {
         }) => {
           setIsSubmitting(true);
           try {
+            if (response.razorpay_signature && (response.razorpay_order_id || checkoutData?.orderId)) {
+              await apiClient.post("/tenant/visits/verify", {
+                orderId: response.razorpay_order_id || checkoutData?.orderId,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+              });
+            }
+
             await apiClient.post("/tenant/visits", {
               propertyId,
               visitDate,

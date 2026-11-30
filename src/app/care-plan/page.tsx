@@ -162,7 +162,7 @@ export default function CarePlanPage() {
                     TOP RANKING
                   </span>
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    80% OFF
+                    25% OFF
                   </span>
                 </div>
 
@@ -171,8 +171,8 @@ export default function CarePlanPage() {
                     KEYRA SMART
                   </h3>
                   <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-sm font-semibold text-slate-400 line-through">₹499</span>
-                    <span className="font-heading text-4xl font-black text-sky-600">₹99</span>
+                    <span className="text-sm font-semibold text-slate-400 line-through">₹1,999</span>
+                    <span className="font-heading text-4xl font-black text-sky-600">₹1,499</span>
                     <span className="text-xs font-bold text-slate-500">/ one_time</span>
                   </div>
                   <p className="mt-2 text-xs text-slate-500 leading-relaxed">
@@ -188,6 +188,10 @@ export default function CarePlanPage() {
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
                       <span>Top Locality Search Ranking & High-Visibility Boost</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+                      <span className="font-semibold text-slate-900">Personal relationship manager</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
@@ -224,7 +228,7 @@ export default function CarePlanPage() {
               <div className="pt-6 mt-6 border-t border-slate-100">
                 <Link href="/owner/properties/new">
                   <Button className="w-full font-bold h-11 bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-500/20">
-                    Choose KEYRA SMART (₹99)
+                    Choose KEYRA SMART (₹1,499)
                   </Button>
                 </Link>
               </div>
@@ -287,6 +291,14 @@ export default function CarePlanPage() {
                     <li className="flex items-start gap-2">
                       <Check className="h-4 w-4 text-[#C5A059] stroke-[3] shrink-0 mt-0.5" />
                       <span className="font-semibold text-slate-800">KEYRA EXCLUSIVE top priority search placement across Pune</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-4 w-4 text-[#C5A059] stroke-[3] shrink-0 mt-0.5" />
+                      <span className="font-semibold text-slate-900">Social media marketing of your property</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-4 w-4 text-[#C5A059] stroke-[3] shrink-0 mt-0.5" />
+                      <span className="font-semibold text-slate-900">Property promotion on website</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="h-4 w-4 text-[#C5A059] stroke-[3] shrink-0 mt-0.5" />
@@ -475,7 +487,7 @@ export default function CarePlanPage() {
                   <tr className="border-b border-slate-200 bg-slate-50/80">
                     <th className="p-4 sm:p-5 font-bold uppercase tracking-wider text-slate-600">Feature</th>
                     <th className="p-4 sm:p-5 font-extrabold text-slate-900">KEYRA FREE</th>
-                    <th className="p-4 sm:p-5 font-extrabold text-sky-600">KEYRA SMART (₹99)</th>
+                    <th className="p-4 sm:p-5 font-extrabold text-sky-600">KEYRA SMART (₹1,499)</th>
                     <th className="p-4 sm:p-5 font-black text-[#C5A059] bg-amber-50/40">
                       CARE COMPLETE (₹2,999)
                     </th>
@@ -485,7 +497,7 @@ export default function CarePlanPage() {
                   <tr>
                     <td className="p-4 sm:p-5 font-bold text-slate-800">One-Time Fee</td>
                     <td className="p-4 sm:p-5 font-extrabold text-emerald-600">₹0 Free</td>
-                    <td className="p-4 sm:p-5 font-extrabold text-sky-600">₹99</td>
+                    <td className="p-4 sm:p-5 font-extrabold text-sky-600">₹1,499</td>
                     <td className="p-4 sm:p-5 font-black text-[#C5A059] bg-amber-50/20">₹2,999</td>
                   </tr>
                   <tr>
@@ -579,7 +591,7 @@ export default function CarePlanPage() {
                   <span>Covers our field executive accompanying a prospective tenant for a guided walkthrough and filtering casual inquiries.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-[#060C18] shrink-0">• ₹99 / ₹2,999 Listing Packages:</span>
+                  <span className="font-bold text-[#060C18] shrink-0">• ₹1,499 / ₹2,999 Listing Packages:</span>
                   <span>One-time SaaS listing enhancements, HD videography, carpet area audits, and dedicated relationship manager support.</span>
                 </li>
                 <li className="flex items-start gap-2">
