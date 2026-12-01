@@ -7,7 +7,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/api-client";
 import { PropertyDetail } from "@/types/property";
-import { formatCurrency, formatRent, formatSqft, loadRazorpayScript, getActiveRazorpayKeyId } from "@/lib/utils";
+import { formatCurrency, formatRent, formatSqft } from "@/lib/utils";
+import { initiateAndPayForVisit } from "@/lib/visit-checkout";
+import { VisitPassSelector, type VisitPassPlan } from "@/components/visit/visit-pass-selector";
 import {
   formatBhk,
   formatFurnishing,
@@ -58,6 +60,7 @@ export default function PropertyDetailPage() {
     return d.toISOString().split("T")[0];
   });
   const [visitTimeSlot, setVisitTimeSlot] = useState("10:00 AM - 12:00 PM");
+  const [selectedVisitPlan, setSelectedVisitPlan] = useState<VisitPassPlan>("SINGLE_VISIT");
   const [isSchedulingVisit, setIsSchedulingVisit] = useState(false);
   const [visitBookedSuccess, setVisitBookedSuccess] = useState(false);
 
@@ -128,110 +131,16 @@ export default function PropertyDetailPage() {
       return;
     }
 
-    setIsSchedulingVisit(true);
-    try {
-      const isLoaded = await loadRazorpayScript();
-      if (!isLoaded) {
-        alert("Unable to load Razorpay payment gateway. Please check your internet connection.");
-        setIsSchedulingVisit(false);
-        return;
-      }
-
-      // Initiate official Razorpay order with backend
-      let checkoutData: any = null;
-      try {
-        const checkoutRes = await apiClient.post<any>("/tenant/visits/checkout", {
-          amount: 39.0,
-          packageType: "SINGLE_VISIT",
-          propertyId,
-          useWalletCash: false,
-        });
-        checkoutData = checkoutRes.data;
-      } catch (checkoutErr: any) {
-        console.error("Visit checkout initiation error:", checkoutErr);
-        const errMsg = checkoutErr.response?.data?.message || "Failed to initiate visit payment order.";
-        alert(errMsg);
-        setIsSchedulingVisit(false);
-        return;
-      }
-
-      if (!checkoutData?.orderId || !checkoutData.orderId.startsWith("order_")) {
-        alert("Failed to initiate secure visit payment order with Razorpay. Please try again.");
-        setIsSchedulingVisit(false);
-        return;
-      }
-
-      const razorpayKey = getActiveRazorpayKeyId(checkoutData?.keyId);
-
-      const logoUrl =
-        typeof window !== "undefined"
-          ? `${window.location.origin}/images/keyra-logo.png`
-          : undefined;
-
-      const options: any = {
-        key: razorpayKey,
-        amount: checkoutData?.amountInPaise || checkoutData?.amountInSubunits || 3900, // ₹39 in paise
-        currency: checkoutData?.currency || "INR",
-        name: "KEYRA",
-        description: `Guided Tour Visit Fee (₹39) - ${property?.societyName || property?.title || "Property"}`,
-        image: logoUrl,
-        order_id: checkoutData.orderId,
-        prefill: {
-          name: user?.fullName || "Valued Customer",
-          contact: user?.phoneNumber || "",
-          email: user?.email || "customer@keyra.in",
-        },
-        theme: {
-          color: "#060C18",
-        },
-        handler: async (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id?: string;
-          razorpay_signature?: string;
-        }) => {
-          setIsSchedulingVisit(true);
-          try {
-            if (response.razorpay_signature && (response.razorpay_order_id || checkoutData?.orderId)) {
-              await apiClient.post("/tenant/visits/verify", {
-                orderId: response.razorpay_order_id || checkoutData?.orderId,
-                paymentId: response.razorpay_payment_id,
-                signature: response.razorpay_signature,
-              });
-            }
-
-            await apiClient.post("/tenant/visits", {
-              propertyId,
-              visitDate,
-              timeSlot: visitTimeSlot,
-              paymentId: response.razorpay_payment_id,
-            });
-            setVisitBookedSuccess(true);
-          } catch (err: any) {
-            alert(
-              err.response?.data?.message ||
-                "Payment was successful, but visit submission failed. Please contact support."
-            );
-          } finally {
-            setIsSchedulingVisit(false);
-          }
-        },
-        modal: {
-          ondismiss: () => {
-            setIsSchedulingVisit(false);
-          },
-        },
-      };
-
-      const rzp = new (window as any).Razorpay(options);
-      rzp.on("payment.failed", (response: any) => {
-        alert(`Payment failed: ${response.error?.description || "Transaction declined"}`);
-        setIsSchedulingVisit(false);
-      });
-      rzp.open();
-    } catch (err: any) {
-      alert("Failed to initiate payment for visit. Please try again.");
-      setIsSchedulingVisit(false);
-    }
+    await initiateAndPayForVisit({
+      propertyId,
+      propertyLabel: property?.societyName || property?.title || "Property",
+      visitDate,
+      visitTimeSlot,
+      selectedPlan: selectedVisitPlan,
+      user,
+      onSubmittingChange: setIsSchedulingVisit,
+      onSuccess: () => setVisitBookedSuccess(true),
+    });
   };
 
   if (!isAuthenticated) {
@@ -555,7 +464,7 @@ export default function PropertyDetailPage() {
                 <Calendar className="mr-2 h-4 w-4" /> Schedule Physical Visit (₹39)
               </Button>
               <p className="text-[11px] text-center text-slate-500 font-medium">
-                Nominal ₹39 commitment fee • In-person guided home tour by KEYRA executive
+                ₹39 / visit or ₹99 (3 Visits) • 30 Days Validity • Guided tour by KEYRA executive
               </p>
 
               {/* Secondary CTA: Finalize Property */}
@@ -598,8 +507,8 @@ export default function PropertyDetailPage() {
 
       {/* Visit Scheduling Modal */}
       {isVisitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in-50">
-          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-elevated border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in-50">
+          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-elevated border border-slate-100 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => {
                 setIsVisitModalOpen(false);
@@ -634,13 +543,13 @@ export default function PropertyDetailPage() {
                   </div>
                   <div className="pt-1">
                     <span className="inline-block rounded-md bg-amber-100 border border-amber-200/80 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                      Status: REQUESTED (Awaiting Staff Assignment)
+                      Status: REQUESTED (KEYRA Team Reviewing)
                     </span>
                   </div>
                 </div>
 
                 <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                  We will assign you staff as soon as possible. You can track this request in your visit schedule.
+                  KEYRA operations team will confirm your visit and assign a dedicated executive for your property tour. You can track this request in your visit schedule.
                 </p>
 
                 <div className="pt-2 flex flex-col gap-2">
@@ -718,20 +627,11 @@ export default function PropertyDetailPage() {
                   </div>
                 </div>
 
-                {/* Nominal Visit Fee & Guided Tour Explanation */}
-                <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 text-xs text-slate-700 space-y-2">
-                  <div className="flex items-center justify-between border-b border-amber-200/60 pb-1.5">
-                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4 text-[#C5A059]" /> Nominal Visit Fee
-                    </span>
-                    <span className="font-extrabold text-[#060C18] bg-amber-100 px-2 py-0.5 rounded text-[11px]">
-                      ₹39 / visit
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] text-slate-600 leading-relaxed">
-                    This nominal fee covers your <strong>dedicated KEYRA Field Executive</strong> who personally meets you at the home to provide a guided in-person tour, while filtering out casual enquiries for owners.
-                  </p>
-                </div>
+                {/* Guided Visit Pass Selector (1 Visit ₹39 vs 3 Visits ₹99 • 30 Days Validity) */}
+                <VisitPassSelector
+                  selectedPlan={selectedVisitPlan}
+                  onSelectPlan={setSelectedVisitPlan}
+                />
 
                 <Button
                   type="submit"
@@ -743,8 +643,10 @@ export default function PropertyDetailPage() {
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting Request...
                     </>
+                  ) : selectedVisitPlan === "VISIT_REFILL" ? (
+                    "Pay ₹99 with Razorpay (3 Visits)"
                   ) : (
-                    "Submit Visit Request (₹39)"
+                    "Pay ₹39 with Razorpay (1 Visit)"
                   )}
                 </Button>
               </form>

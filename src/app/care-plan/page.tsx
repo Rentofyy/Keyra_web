@@ -104,7 +104,7 @@ export default function CarePlanPage() {
                     <span className="text-xs font-bold text-slate-500">/ Free • perpetual</span>
                   </div>
                   <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                    5 HD Photos • Free Property Visits • Standard Placement • 0% Brokerage
+                    5 HD Photos • Guided Property Visits • Standard Placement • 0% Brokerage
                   </p>
                 </div>
 
@@ -276,7 +276,7 @@ export default function CarePlanPage() {
                     <Video className="h-3.5 w-3.5 text-[#C5A059]" /> 2 Videos (30s each)
                   </div>
                   <div className="flex items-center gap-1.5 rounded-lg bg-amber-50/70 p-2 border border-amber-200/50">
-                    <Calendar className="h-3.5 w-3.5 text-[#C5A059]" /> Free Property Visits
+                    <Calendar className="h-3.5 w-3.5 text-[#C5A059]" /> Guided Property Visits
                   </div>
                   <div className="flex items-center gap-1.5 rounded-lg bg-amber-50/70 p-2 border border-amber-200/50">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#C5A059]" /> 0% Brokerage
@@ -368,7 +368,7 @@ export default function CarePlanPage() {
                 ASSISTED DEAL CLOSURE CONCIERGE
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Full-spectrum legal finalization, lease drafting, biometric registration, and move-in audit.
+                One-time fee to lock and finalize your property on KEYRA. Covers dedicated move-in coordination, documented key handover audit, verified owners, and post move-in issue support.
               </p>
             </div>
 
@@ -421,10 +421,10 @@ export default function CarePlanPage() {
                   <HeartHandshake className="h-5 w-5" />
                 </div>
                 <h4 className="font-bold text-sm text-[#060C18]">
-                  Expert Rent Negotiation
+                  Dedicated Closure &amp; Move-In Coordinator
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Saving up to 1 month rent backed by certified market pricing analytics in Pune West.
+                  A dedicated KEYRA executive manages property reservation, owner coordination, and smooth move-in scheduling from confirmation to possession.
                 </p>
               </div>
 
@@ -433,22 +433,10 @@ export default function CarePlanPage() {
                   <FileCheck className="h-5 w-5" />
                 </div>
                 <h4 className="font-bold text-sm text-[#060C18]">
-                  Legal Agreement & Biometrics
+                  Direct Key Handover &amp; Move-In Audit
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Government-registered e-lease agreement drafting with doorstep biometric verification.
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm space-y-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-[#C5A059]">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <h4 className="font-bold text-sm text-[#060C18]">
-                  Physical Move-In Inspection
-                </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Detailed room-by-room condition inspection with checklist guarantee protecting your security deposit.
+                  On-site physical key handover paired with a room-by-room move-in condition audit and timestamped photo checklist to protect your deposit.
                 </p>
               </div>
 
@@ -457,12 +445,28 @@ export default function CarePlanPage() {
                   <Wrench className="h-5 w-5" />
                 </div>
                 <h4 className="font-bold text-sm text-[#060C18]">
-                  Maintenance Resolution Support
+                  Single-Point Maintenance Support
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Single-point dedicated desk for plumbing, electrical, and society move-in resolution.
+                  Dedicated post move-in support for plumbing, electrical, and upkeep tickets—report directly on KEYRA and we dispatch executives quickly.
                 </p>
               </div>
+
+              <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-[#C5A059]">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h4 className="font-bold text-sm text-[#060C18]">
+                  100% Document-Verified Owners
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Identity and ownership document verification on every listed property for a transparent, trusted, and brokerage-free move-in.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed">
+              <strong>Legal Agreement &amp; E-Stamp Notice:</strong> KEYRA offers guidance on standard lease procedures, but does NOT directly draft, generate, or issue legal rental agreements or e-stamp papers. Rental agreement execution remains the responsibility of the tenant and owner.
             </div>
           </div>
         </div>

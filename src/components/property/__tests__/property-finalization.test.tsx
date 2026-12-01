@@ -143,11 +143,13 @@ describe("PropertyFinalizationModal", () => {
     expect(screen.getByText("₹1,000 applied to this deal")).toBeInTheDocument();
     expect(screen.getByText("₹8,999")).toBeInTheDocument();
 
-    // Deliverables
-    expect(screen.getByText(/Professional Rent Negotiation/i)).toBeInTheDocument();
-    expect(screen.getByText(/Direct Key Handover & Move-In Inspection/i)).toBeInTheDocument();
-    expect(screen.getByText(/Single-Point Issue Resolution/i)).toBeInTheDocument();
-    expect(screen.getByText(/100% Verified Owners/i)).toBeInTheDocument();
+    // 1.5x Brokerage savings & deliverables
+    expect(screen.getByText(/STANDARD BROKERAGE \(1\.5X\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Dedicated Closure & Move-In Coordinator/i)).toBeInTheDocument();
+    expect(screen.getByText(/Direct Key Handover & Move-In Audit/i)).toBeInTheDocument();
+    expect(screen.getByText(/Single-Point Maintenance Support/i)).toBeInTheDocument();
+    expect(screen.getByText(/100% Document-Verified Owners/i)).toBeInTheDocument();
+    expect(screen.getByText(/Single-Point Issue Resolution Included/i)).toBeInTheDocument();
 
     // CTA button reflects authoritative gateway payable amount
     expect(screen.getByRole("button", { name: /Proceed to Pay ₹8,999/i })).toBeInTheDocument();

@@ -24,6 +24,10 @@ import {
   PhoneCall,
   Wallet,
   RefreshCw,
+  Scale,
+  Headphones,
+  KeyRound,
+  Wrench,
 } from "lucide-react";
 
 interface PropertyFinalizationModalProps {
@@ -352,6 +356,18 @@ export function PropertyFinalizationModal({
 
   const isAlreadyCompleted = finalizationData?.status === "COMPLETED";
 
+  const standardBrokerage = rent > 0 ? rent * 1.5 : 0;
+  const baseClosureFee = checkoutData?.originalFee ?? 9999;
+  const effectivePayableFee = checkoutData?.gatewayPayable ?? baseClosureFee;
+  const guaranteedSavings =
+    standardBrokerage > effectivePayableFee
+      ? Math.round(standardBrokerage - effectivePayableFee)
+      : 0;
+  const savingsPercent =
+    standardBrokerage > 0 && guaranteedSavings > 0
+      ? Math.min(99, Math.max(1, Math.round((guaranteedSavings / standardBrokerage) * 100)))
+      : 0;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in-50">
       <div className="relative w-full max-w-xl rounded-3xl bg-white p-6 sm:p-8 shadow-elevated border border-slate-100 max-h-[90vh] overflow-y-auto">
@@ -423,8 +439,8 @@ export function PropertyFinalizationModal({
                 <PhoneCall className="h-4 w-4" /> Next Steps: Dedicated Executive Contact
               </h4>
               <p className="text-xs text-slate-700 leading-relaxed">
-                A dedicated KEYRA field executive has been assigned to your deal. They will contact you at{" "}
-                <span className="font-semibold text-slate-900">{user?.phoneNumber || "your registered number"}</span> within 2 hours to coordinate rent negotiation and physical key handover inspection.
+                A dedicated KEYRA closure executive has been assigned to your deal. They will contact you at{" "}
+                <span className="font-semibold text-slate-900">{user?.phoneNumber || "your registered number"}</span> within 2 hours to coordinate your move-in schedule and key handover inspection.
               </p>
             </div>
 
@@ -444,11 +460,21 @@ export function PropertyFinalizationModal({
               <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#060C18] to-[#0A1528] text-[#C5A059] shadow-md">
                 <Sparkles className="h-7 w-7" />
               </div>
+              <div className="flex items-center justify-center gap-2 mb-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8C6A24] bg-[#F4EBD9] px-2.5 py-0.5 rounded-full">
+                  Mandatory Deal Closure Fee
+                </span>
+                {guaranteedSavings > 0 && (
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    SAVE {formatCurrency(guaranteedSavings)}
+                  </span>
+                )}
+              </div>
               <h3 className="font-heading text-2xl font-extrabold text-[#060C18]">
                 Finalize Property
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                Lock this home with KEYRA Assisted Deal Closure. Zero brokerage guaranteed.
+              <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                One-time fee to lock and finalize your property on KEYRA. Covers dedicated move-in coordination, documented key handover audit, verified owners, and post move-in issue support.
               </p>
             </div>
 
@@ -497,17 +523,35 @@ export function PropertyFinalizationModal({
 
             {/* Authoritative Pricing Comparison & Wallet Breakdown */}
             <div className="rounded-2xl border border-[#C5A059]/40 bg-gradient-to-br from-[#F4EBD9]/40 to-white p-5 space-y-3.5">
-              <div className="flex justify-between items-center text-xs text-slate-500">
-                <span>Traditional Brokerage (1 Month)</span>
-                <span className="line-through font-semibold text-slate-400">{formatCurrency(rent)}</span>
-              </div>
+              {standardBrokerage > 0 && (
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E5DCC9] bg-[#F7F3EB] p-3 text-center">
+                  <div className="border-r border-[#E5DCC9] pr-2">
+                    <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                      STANDARD BROKERAGE (1.5X)
+                    </div>
+                    <div className="mt-1 text-base font-semibold text-slate-500 line-through">
+                      {formatCurrency(Math.round(standardBrokerage))}
+                    </div>
+                  </div>
+                  <div className="pl-2">
+                    <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-emerald-700">
+                      GUARANTEED SAVINGS
+                    </div>
+                    <div className="mt-1 text-base font-extrabold text-emerald-700">
+                      {guaranteedSavings > 0
+                        ? `+ ${formatCurrency(guaranteedSavings)} (${savingsPercent}%)`
+                        : "Zero Commission"}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="flex justify-between items-center pb-2 border-b border-[#C5A059]/20">
                 <div>
                   <span className="font-heading text-sm font-bold text-[#060C18]">
                     KEYRA Service & Deal Closure Fee
                   </span>
-                  <p className="text-[11px] text-[#006A61] font-medium">Flat zero-brokerage closure pass</p>
+                  <p className="text-[11px] text-[#006A61] font-medium">Mandatory Deal Closure Fee • Flat zero-brokerage pass</p>
                 </div>
                 <div className="text-right">
                   <span className="font-heading text-lg font-bold text-slate-800">
@@ -574,52 +618,104 @@ export function PropertyFinalizationModal({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#C5A059]/20 text-[11px] font-bold text-emerald-700">
-                ✨ You save ~{formatCurrency(Math.max(0, rent - (checkoutData?.gatewayPayable ?? 9999)))} compared to broker fees
-              </div>
+              {guaranteedSavings > 0 && (
+                <div className="pt-2 border-t border-[#C5A059]/20 text-[11px] font-bold text-emerald-700">
+                  ✨ You save {formatCurrency(guaranteedSavings)} ({savingsPercent}%) compared to standard 1.5x brokerage fees
+                </div>
+              )}
             </div>
 
             {/* Deliverables Checklist */}
             <div className="space-y-2.5">
-              <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-slate-400">
-                What&apos;s Included With Your Pass
-              </h5>
+              <div className="flex items-center justify-between">
+                <h5 className="font-heading text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  DELIVERABLE CHECKLIST
+                </h5>
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#9A7630]">
+                  4 INCLUDED SERVICES
+                </span>
+              </div>
               <div className="space-y-2 text-xs text-slate-700">
-                <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  <BadgeCheck className="h-4 w-4 text-[#006A61] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F1E36] text-[#C5A059]">
+                    <Headphones className="h-4 w-4" />
+                  </div>
                   <div>
-                    <strong className="text-slate-900">Professional Rent Negotiation:</strong> KEYRA negotiates directly with the owner on your behalf for optimal rental terms.
+                    <strong className="text-slate-900 block">Dedicated Closure & Move-In Coordinator</strong>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      A dedicated KEYRA executive manages property reservation, owner coordination, and smooth move-in scheduling from confirmation to possession.
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  <BadgeCheck className="h-4 w-4 text-[#006A61] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F1E36] text-[#C5A059]">
+                    <KeyRound className="h-4 w-4" />
+                  </div>
                   <div>
-                    <strong className="text-slate-900">Direct Key Handover & Move-In Inspection:</strong> Dedicated KEYRA executive handles physical key exchange and documents move-in condition checks.
+                    <strong className="text-slate-900 block">Direct Key Handover & Move-In Audit</strong>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      On-site physical key handover paired with a room-by-room move-in condition audit and timestamped photo checklist to protect your deposit.
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  <BadgeCheck className="h-4 w-4 text-[#006A61] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F1E36] text-[#C5A059]">
+                    <Wrench className="h-4 w-4" />
+                  </div>
                   <div>
-                    <strong className="text-slate-900">Single-Point Issue Resolution:</strong> Dedicated post move-in support for plumbing, electrical, and structural issues with executive dispatch.
+                    <strong className="text-slate-900 block">Single-Point Maintenance Support</strong>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      Dedicated post move-in support for plumbing, electrical, and upkeep tickets—report directly on KEYRA and we dispatch executives quickly.
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  <BadgeCheck className="h-4 w-4 text-[#006A61] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F1E36] text-[#C5A059]">
+                    <BadgeCheck className="h-4 w-4" />
+                  </div>
                   <div>
-                    <strong className="text-slate-900">100% Verified Owners:</strong> Guaranteed background-checked and document-verified property owners.
+                    <strong className="text-slate-900 block">100% Document-Verified Owners</strong>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      Identity and ownership document verification on every listed property for a transparent, trusted, and brokerage-free move-in.
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Guarantee and Legal Disclaimers */}
-            <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-500 leading-relaxed border border-slate-200">
-              <p className="flex items-center gap-1.5 font-semibold text-slate-700">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#006A61]" /> Guaranteed dedicated executive support throughout tenancy duration.
+            {/* Legal Agreement & E-Stamp Notice */}
+            <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-3.5 text-[11px] text-amber-950 leading-relaxed space-y-1">
+              <p className="flex items-center gap-1.5 font-extrabold text-amber-900 text-xs">
+                <Scale className="h-4 w-4 text-amber-700" /> Legal Agreement & E-Stamp Notice
               </p>
               <p>
-                <strong>Legal Agreement Notice:</strong> KEYRA offers guidance on standard lease procedures, but does not directly draft or issue legal rental agreements or e-stamp papers.
+                Note: KEYRA offers guidance on standard lease procedures, but does NOT directly draft, generate, or issue legal rental agreements or e-stamp papers. Rental agreement execution remains the responsibility of the tenant and owner.
               </p>
+            </div>
+
+            {/* Single-Point Issue Resolution Banner */}
+            <div className="rounded-2xl bg-[#0F1E36] p-4 text-white space-y-2.5">
+              <div className="flex items-center gap-2 font-heading text-xs font-extrabold">
+                <Headphones className="h-4 w-4 text-[#C5A059]" />
+                <span>Single-Point Issue Resolution Included</span>
+              </div>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Once your fee is paid, you can log maintenance tickets (plumbing, electrical, structural) anytime directly to KEYRA. We dispatch executives to resolve issues on-ground.
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {[
+                  "Plumbing & Electrical Dispatch",
+                  "Move-In Key Handover",
+                  "Zero Brokerage Guaranteed",
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-slate-200"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Action CTA */}

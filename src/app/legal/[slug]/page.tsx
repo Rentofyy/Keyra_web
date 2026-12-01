@@ -71,7 +71,7 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
       },
       {
         heading: "2. Property Visit Policy",
-        body: "Scheduled property visits carry a nominal fee of ₹39 to eliminate non-serious visits and dispatch verified field executives. Unused visit credits have no expiry date and remain valid until utilized.",
+        body: "Scheduled property visits carry a nominal fee of ₹39 (Single Visit) or ₹99 (3-Visit Pack) to eliminate non-serious visits and dispatch verified field executives. Visit credits have 30 days validity from the date of purchase.",
       },
       {
         heading: "3. Owner Cashback Rewards",
@@ -120,8 +120,8 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
         body: "Assisted property visits booked by tenants are confirmed instantly via SMS/Email. A dedicated KEYRA field executive meets the tenant at the property location at the exact scheduled date and time slot.",
       },
       {
-        heading: "5. Rental Agreement & Biometric Concierge (₹9,999)",
-        body: "Legal lease drafting is initiated upon mutual confirmation between landlord and tenant. Digital drafts are delivered for review within 24 hours. Doorstep biometric e-registration with the government sub-registrar is scheduled at the parties' mutual convenience.",
+        heading: "5. Deal Closure & Move-In Concierge (₹9,999)",
+        body: "Upon completion of the ₹9,999 deal closure fee, a dedicated KEYRA executive is assigned for move-in coordination, on-site key handover, and a room-by-room photographic condition audit. KEYRA offers guidance on standard lease procedures, while formal rental agreement and e-stamp execution remains the responsibility of the tenant and owner.",
       },
       {
         heading: "6. Accepted Payment Methods & Security",
@@ -144,7 +144,7 @@ const LEGAL_DOCS: Record<string, LegalContent> = {
       },
       {
         heading: "2. Itemized Platform Service Fees",
-        body: "All fees processed through Razorpay represent nominal, fixed charges for digital software hosting, field executive accompaniment, and document drafting:\n• Field Visit Coordination Fee: ₹39 (operational fee for physical accompaniment and anti-spam protection).\n• KEYRA Smart Listing Package: ₹1,499 (one-time SaaS listing enhancement and high-definition photography).\n• KEYRA Care Complete Listing Package: ₹2,999 (one-time comprehensive concierge with dedicated relationship manager, carpet area audit, and videography).\n• Assisted Deal Closure Concierge: ₹9,999 (legal lease drafting on stamp paper and move-in inspection).",
+        body: "All fees processed through Razorpay represent nominal, fixed charges for digital software hosting, field executive accompaniment, and move-in concierge services:\n• Field Visit Coordination Fee: ₹39 (Single Visit) or ₹99 (3 Visits, 30 days validity) for physical accompaniment and anti-spam protection.\n• KEYRA Smart Listing Package: ₹1,499 (one-time SaaS listing enhancement, 8 HD photos, and 1 video).\n• KEYRA Care Complete Listing Package: ₹2,999 (one-time comprehensive concierge with dedicated relationship manager, carpet area audit, and videography).\n• Assisted Deal Closure Concierge: ₹9,999 (dedicated move-in coordination, key handover & condition audit, and single-point maintenance support).",
       },
       {
         heading: "3. Invoicing & Taxes",

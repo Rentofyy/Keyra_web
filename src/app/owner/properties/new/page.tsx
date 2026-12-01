@@ -58,7 +58,7 @@ const CANONICAL_PLANS: PlanDefinition[] = [
     maxPhotos: 5,
     maxVideos: 0,
     maxDocuments: 5,
-    summary: "5 HD Photos • Free Property Visits • Standard Placement • 0% Brokerage",
+    summary: "5 HD Photos • Guided Property Visits • Standard Placement • 0% Brokerage",
     benefits: [
       "100% Verified Tenant Leads — 0% Brokerage",
       "Up to 5 High-Resolution Property Photos",
@@ -95,7 +95,7 @@ const CANONICAL_PLANS: PlanDefinition[] = [
     price: 2999,
     originalPrice: 4999,
     discountBadge: "40% OFF",
-    badge: "VIP EXCLUSIVE",
+    badge: "FLAGSHIP",
     badgeType: "care",
     billingPeriod: "one_time",
     maxPhotos: 16,
@@ -316,7 +316,7 @@ export default function NewPropertyWizardPage() {
         setStep(5);
         setIsSubmitting(false);
       } else {
-        // PAID plan: ₹99 (SMART) or ₹2,999 (CARE)
+        // PAID plan: ₹1,499 (SMART) or ₹2,999 (CARE)
         setSubmissionProgress("Preparing secure Razorpay checkout...");
         const isLoaded = await loadRazorpayScript();
         if (!isLoaded) {

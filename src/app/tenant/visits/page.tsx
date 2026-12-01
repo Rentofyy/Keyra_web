@@ -179,7 +179,7 @@ export default function TenantVisitsPage() {
               Guided Home Tours
             </span>
             <p className="text-sm font-extrabold text-slate-900">
-              ₹39 <span className="text-xs font-normal text-slate-500">/ visit with KEYRA Executive</span>
+              ₹39 <span className="text-xs font-normal text-slate-500">/ visit or ₹99 (3 Visits • 30 Days Validity)</span>
             </p>
           </div>
         </div>
