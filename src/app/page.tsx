@@ -7,6 +7,10 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api-client";
 import { PropertySummary } from "@/types/property";
 import { PropertyGrid } from "@/components/property/property-grid";
+import {
+  KeyraValueShowcase,
+  KeyraWelcomeDialog,
+} from "@/components/home/keyra-value-showcase";
 import { normalizeProperty } from "@/lib/property-helper";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +35,7 @@ export default function HomePage() {
   const [selectedLocality, setSelectedLocality] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("RESIDENTIAL");
   const [searchBhk, setSearchBhk] = useState("");
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
   // Fetch featured / live properties from backend
   const { data: properties, isLoading } = useQuery<PropertySummary[]>({
@@ -61,6 +66,12 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
+      {/* Opening KEYRA Value Overview Dialog */}
+      <KeyraWelcomeDialog
+        forceOpen={overviewOpen}
+        onDismiss={() => setOverviewOpen(false)}
+      />
+
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#060C18] via-[#0A1528] to-[#060C18] text-white py-10 sm:py-16 lg:py-20">
         {/* Decorative Grid Overlay */}
@@ -271,6 +282,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 2B. KEYRA Value Showcase (Elaborated Owner Rewards & Managed Guarantees) */}
+      <KeyraValueShowcase onOpenOverview={() => setOverviewOpen(true)} />
 
       {/* 3. Featured Properties Feed */}
       <section className="py-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">

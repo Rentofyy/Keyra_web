@@ -84,6 +84,17 @@
   }
 }
 
+/* Native top-layer modal scroll containment (stops backdrop/inner scroll chaining to page) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(6 12 24 / 0.72);
+  backdrop-filter: blur(6px);
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
