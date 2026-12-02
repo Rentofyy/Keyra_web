@@ -7,6 +7,8 @@ import {
   BadgeIndianRupee,
   ClipboardCheck,
   Coffee,
+  Gift,
+  Globe,
   Handshake,
   IndianRupee,
   PhoneOff,
@@ -134,6 +136,69 @@ export const KEYRA_MANAGED_GUARANTEES: ValueHighlightItem[] = [
   },
 ];
 
+export interface PopupBenefitRow {
+  id: string;
+  title: string;
+  description: string;
+  badge: string;
+  icon: LucideIcon;
+  iconStyle: string;
+  badgeStyle: string;
+}
+
+/**
+ * Consolidated 5 Owner Benefits shown inside the opening KEYRA Welcome Popup.
+ */
+export const KEYRA_POPUP_BENEFITS: PopupBenefitRow[] = [
+  {
+    id: "popup-rent",
+    title: "Earn Direct Monthly Rent",
+    description: "100% of your rent, zero broker deductions.",
+    badge: "Monthly Income",
+    icon: IndianRupee,
+    iconStyle: "bg-[#060C18] text-[#C5A059]",
+    badgeStyle: "bg-slate-100 text-slate-700 border border-slate-200",
+  },
+  {
+    id: "popup-deposit",
+    title: "Secure Security Deposit",
+    description: "Full agreed deposit paid directly with audit proof.",
+    badge: "100% Protected",
+    icon: ShieldCheck,
+    iconStyle: "bg-[#E6F5F3] text-[#006A61]",
+    badgeStyle: "bg-[#E6F5F3] text-[#006A61] border border-[#006A61]/20",
+  },
+  {
+    id: "popup-inspection",
+    title: "Move-in & Move-out Inspection",
+    description: "Property condition check, damage report and fair settlement.",
+    badge: "Verified Inspections",
+    icon: ClipboardCheck,
+    iconStyle: "bg-[#F4EBD9] text-[#8C6A24]",
+    badgeStyle: "bg-[#F4EBD9]/80 text-[#8C6A24] border border-[#C5A059]/30",
+  },
+  {
+    id: "popup-hassle-free",
+    title: "No Owner–Tenant Hassle",
+    description:
+      "We handle screening, communication, issues and coordination for you.",
+    badge: "Hassle-Free",
+    icon: Handshake,
+    iconStyle: "bg-sky-50 text-sky-700",
+    badgeStyle: "bg-sky-50 text-sky-700 border border-sky-200",
+  },
+  {
+    id: "popup-rewards",
+    title: "Keyra Rewards & Treats",
+    description:
+      "Get ₹500 Wallet Cash + ₹500 Cash on successful rent-out, plus special Keyra Treats for multiple properties!",
+    badge: "Extra Rewards",
+    icon: Gift,
+    iconStyle: "bg-purple-50 text-purple-700",
+    badgeStyle: "bg-purple-50 text-purple-700 border border-purple-200",
+  },
+];
+
 const WELCOME_SESSION_KEY = "keyra_welcome_showcase_seen";
 
 function toneStyles(tone: ValueHighlightItem["tone"]) {
@@ -247,142 +312,115 @@ export function KeyraWelcomeDialog({
         handleClose();
       }}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-[min(94vw,56rem)] max-h-[90dvh] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[min(94vw,35rem)] max-h-[92dvh] overflow-y-auto rounded-3xl border border-[#C5A059]/35 bg-gradient-to-b from-[#060C18] via-[#0A1528] to-[#060C18] p-0 text-white shadow-2xl"
     >
-      {/* Top Obsidian Navy Brand Header */}
-      <div className="relative bg-gradient-to-br from-[#060C18] via-[#0A1528] to-[#060C18] px-6 py-6 sm:px-8 sm:py-7 text-white border-b border-[#C5A059]/30">
+      <div className="relative px-5 pt-6 pb-6 sm:px-7 sm:pt-7 sm:pb-7">
+        {/* Subtle Gold Grid Pattern */}
         <div className="absolute inset-0 bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:22px_22px] opacity-10 pointer-events-none" />
+
+        {/* Close Button */}
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close KEYRA welcome overview"
-          className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
+          className="absolute right-4 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
 
+        {/* Brand Header */}
         <div className="relative flex flex-col items-center text-center">
-          <KeyraLogo mode="dark" variant="tight" height={34} href={null} />
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#C5A059]">
-            <Sparkles className="h-3 w-3" /> Welcome to KEYRA Pune
+          <KeyraLogo mode="dark" variant="tight" height={32} href={null} />
+
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#C5A059]/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#C5A059]">
+            <Sparkles className="h-3 w-3" /> Welcome to KEYRA
           </span>
+
           <h1
             id={titleId}
-            className="mt-3 font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white max-w-2xl"
+            className="mt-2.5 font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug max-w-md"
           >
             List Your Property on KEYRA &amp;{" "}
             <span className="text-[#C5A059]">Get More Than Just a Tenant</span>
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
-            A modern, zero-brokerage rental platform built for homeowners and verified tenants—combining instant rewards, audited inspections, and hassle-free coordination.
+
+          <p className="mt-1.5 text-[11.5px] sm:text-xs text-slate-300 max-w-md leading-relaxed">
+            A modern, zero-brokerage rental platform for homeowners and verified tenants — combining instant rewards, audited inspections, and hassle-free coordination.
           </p>
         </div>
-      </div>
 
-      {/* Body: 5 Rewards + 4 Managed Guarantees */}
-      <div className="p-5 sm:p-7 space-y-6 bg-[#F8F9FF]">
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              Financial &amp; Welcome Benefits
+        {/* Clean White Benefits Card */}
+        <div className="relative mt-5 rounded-2xl bg-white p-4 sm:p-5 text-slate-900 shadow-xl border border-slate-100">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <h2 className="font-heading text-xs sm:text-sm font-black uppercase tracking-wide text-[#060C18]">
+              KEYRA OWNER BENEFITS
             </h2>
-            <span className="text-[11px] font-bold text-[#006A61]">
+            <span className="rounded-full border border-[#C5A059]/40 bg-[#F4EBD9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#8C6A24]">
               5 Direct Perks
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-            {KEYRA_OWNER_REWARDS.map((item) => {
-              const Icon = item.icon;
-              const styles = toneStyles(item.tone);
+
+          <div className="divide-y divide-slate-100">
+            {KEYRA_POPUP_BENEFITS.map((row) => {
+              const Icon = row.icon;
               return (
                 <article
-                  key={item.id}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs flex flex-col justify-between"
+                  key={row.id}
+                  className="flex items-center justify-between gap-3 py-2.5 first:pt-3 last:pb-0.5"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-start gap-3 min-w-0">
                     <div
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${styles.iconBg}`}
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${row.iconStyle}`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${styles.badge}`}
-                    >
-                      {item.badge}
-                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-heading text-xs sm:text-[13px] font-extrabold text-[#060C18] leading-snug">
+                        {row.title}
+                      </h3>
+                      <p className="mt-0.5 text-[11px] text-slate-600 leading-snug">
+                        {row.description}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="font-heading text-xs font-extrabold text-[#060C18] leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
-                    {item.summary}
-                  </p>
+                  <span
+                    className={`hidden sm:inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${row.badgeStyle}`}
+                  >
+                    {row.badge}
+                  </span>
                 </article>
               );
             })}
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              End-to-End Peace of Mind
-            </h2>
-            <span className="text-[11px] font-bold text-[#8C6A24]">
-              Managed by KEYRA
-            </span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {KEYRA_MANAGED_GUARANTEES.map((item) => {
-              const Icon = item.icon;
-              const styles = toneStyles(item.tone);
-              return (
-                <article
-                  key={item.id}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs"
-                >
-                  <div className="flex items-center gap-2.5 mb-1.5">
-                    <div
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${styles.iconBg}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="font-heading text-xs font-extrabold text-[#060C18] leading-snug">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
-                    {item.summary}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-3 pt-1">
-          <Link href="/owner/properties/new" onClick={handleClose} className="w-full sm:w-auto">
+        {/* Primary & Secondary Actions */}
+        <div className="relative mt-4 flex flex-col items-center gap-2.5">
+          <Link
+            href="/owner/properties/new"
+            onClick={handleClose}
+            className="w-full"
+          >
             <Button
               type="button"
-              variant="outline"
+              variant="gold"
               size="lg"
-              className="w-full sm:w-auto border-slate-300 bg-white text-[#060C18] hover:bg-slate-100 font-bold text-sm px-6"
+              className="w-full justify-center font-extrabold text-sm h-11 rounded-full shadow-gold flex items-center gap-2"
             >
-              List Your Property Free
+              <span>List Your Property on KEYRA Now</span>
+              <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
-          <Button
+
+          <button
             type="button"
-            variant="gold"
-            size="lg"
             autoFocus
             onClick={handleClose}
-            className="w-full sm:w-auto font-extrabold text-sm px-8 rounded-xl shadow-gold flex items-center justify-center gap-2"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059]/40 bg-white/5 px-5 py-2 text-xs font-bold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <span>Explore KEYRA</span>
-            <ArrowRight className="h-4 w-4" />
-          </Button>
+            <Globe className="h-3.5 w-3.5 text-[#C5A059]" />
+            <span>Explore www.keyra.in</span>
+          </button>
         </div>
       </div>
     </dialog>

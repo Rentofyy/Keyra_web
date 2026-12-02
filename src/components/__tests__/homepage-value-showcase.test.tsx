@@ -62,13 +62,25 @@ describe("KeyraValueShowcase & KeyraWelcomeDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens welcome dialog on first session visit and dismisses on Explore KEYRA click", () => {
+  it("opens welcome dialog on first session visit with exact 5 owner benefit rows and dismisses on Explore click", () => {
     const onDismiss = vi.fn();
     render(<KeyraWelcomeDialog onDismiss={onDismiss} />);
 
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
 
-    const exploreBtn = screen.getByRole("button", { name: /Explore KEYRA/i });
+    expect(screen.getByText("KEYRA OWNER BENEFITS")).toBeInTheDocument();
+    expect(screen.getByText("5 Direct Perks")).toBeInTheDocument();
+    expect(screen.getByText("Earn Direct Monthly Rent")).toBeInTheDocument();
+    expect(screen.getByText("Secure Security Deposit")).toBeInTheDocument();
+    expect(screen.getByText("Move-in & Move-out Inspection")).toBeInTheDocument();
+    expect(screen.getByText("No Owner–Tenant Hassle")).toBeInTheDocument();
+    expect(screen.getByText("Keyra Rewards & Treats")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: /List Your Property on KEYRA Now/i })
+    ).toBeInTheDocument();
+
+    const exploreBtn = screen.getByRole("button", { name: /Explore www\.keyra\.in/i });
     expect(exploreBtn).toBeInTheDocument();
 
     fireEvent.click(exploreBtn);
