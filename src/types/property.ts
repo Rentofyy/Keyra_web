@@ -86,12 +86,30 @@ export interface PropertyFinalizationData {
   orderId?: string | null;
   amount: number;
   currency: string;
-  status: "NOT_PURCHASED" | "COMPLETED" | string;
+  status:
+    | "NOT_PURCHASED"
+    | "UNPAID"
+    | "APPROVAL_PENDING"
+    | "APPROVED_FOR_PAYMENT"
+    | "APPROVAL_REJECTED"
+    | "APPROVAL_EXPIRED"
+    | "COMPLETED"
+    | string;
   passTitle: string;
   deliverables: string[];
   guaranteePolicy: string;
   legalAgreementDisclaimer: string;
   createdAt?: string;
+  dealStatus?: string | null;
+  approvalExpiresAt?: string | null;
+  rejectionReason?: string | null;
+  preferredMoveInDate?: string | null;
+  tenantNotes?: string | null;
+  reviewedAt?: string | null;
+  requiresApproval?: boolean;
+  canRequestFinalization?: boolean;
+  canPayNow?: boolean;
+  propertyAlreadyRented?: boolean;
 }
 
 export interface FinalizationCheckoutData {

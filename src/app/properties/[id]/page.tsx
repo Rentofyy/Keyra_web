@@ -51,6 +51,12 @@ export default function PropertyDetailPage() {
   const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
   const [isFinalizedByMe, setIsFinalizedByMe] = useState(false);
   const [isFav, setIsFav] = useState(false);
+  const [onboardingNotice, setOnboardingNotice] = useState<{
+    enabled: boolean;
+    title: string;
+    message: string;
+  } | null>(null);
+  const [isNoticeDismissed, setIsNoticeDismissed] = useState(false);
 
   // Visit Scheduling Modal State
   const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
@@ -76,12 +82,30 @@ export default function PropertyDetailPage() {
 
   const property = rawProperty ? (normalizeProperty(rawProperty) as PropertyDetail) : null;
 
-  // Prompt sign in if unauthenticated on direct visit
+  // Fetch live onboarding notice popup config when opening property details
   useEffect(() => {
-    if (!isAuthenticated && propertyId) {
+    if (!propertyId) return;
+    apiClient
+      .get<{ enabled: boolean; title: string; message: string }>("/public/property-detail-notice")
+      .then((res) => {
+        setOnboardingNotice(res.data);
+      })
+      .catch(() => {
+        setOnboardingNotice({
+          enabled: true,
+          title: "KEYRA is LIVE!",
+          message:
+            "We're currently onboarding verified property owners and adding exciting rental options. Apartment discovery and visit booking will be available soon. Stay tuned!",
+        });
+      });
+  }, [propertyId]);
+
+  // Prompt sign in only when onboarding notice is disabled
+  useEffect(() => {
+    if (!isAuthenticated && propertyId && onboardingNotice && !onboardingNotice.enabled) {
       openAuthModal(`/properties/${propertyId}`);
     }
-  }, [isAuthenticated, propertyId, openAuthModal]);
+  }, [isAuthenticated, propertyId, onboardingNotice, openAuthModal]);
 
   // On mount or auth change, check favourite status
   useEffect(() => {
@@ -143,52 +167,85 @@ export default function PropertyDetailPage() {
     });
   };
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-[70vh] flex items-center justify-center px-4 py-20 bg-slate-50/50">
-        <div className="mx-auto max-w-md w-full rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-card">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#060C18] text-[#C5A059] shadow-sm">
-            <Lock className="h-8 w-8 text-[#C5A059]" />
+  const onboardingNoticeModal =
+    onboardingNotice?.enabled && !isNoticeDismissed ? (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="w-full max-w-md rounded-2xl border border-[#C5A059]/40 bg-white p-6 text-center shadow-2xl space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F1E36] text-[#C5A059] border border-[#C5A059]">
+            <Sparkles className="h-7 w-7" />
           </div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#060C18] mt-5">
-            Sign In to View Property Details
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-            Please sign in with your mobile number to view complete owner-verified property details, high-resolution photos, society amenities, and schedule guided home tours.
+          <div className="inline-block rounded-full bg-[#F4EBD9] px-3 py-1 text-xs font-extrabold text-[#0F1E36]">
+            {onboardingNotice.title}
+          </div>
+          <p className="text-sm text-slate-600 leading-relaxed font-medium">
+            {onboardingNotice.message}
           </p>
           <Button
             variant="gold"
-            onClick={() => openAuthModal(`/properties/${propertyId}`)}
-            className="w-full mt-6 h-12 font-bold shadow-gold text-sm"
+            onClick={() => {
+              setIsNoticeDismissed(true);
+              router.push("/properties");
+            }}
+            className="w-full justify-center h-11 text-sm font-bold"
           >
-            Sign In with Mobile
+            Got It
           </Button>
-          <div className="mt-4">
-            <Link
-              href="/properties"
-              className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
-            >
-              ← Back to Browse Properties
-            </Link>
-          </div>
         </div>
       </div>
+    ) : null;
+
+  if (!isAuthenticated) {
+    return (
+      <>
+        <div className="min-h-[70vh] flex items-center justify-center px-4 py-20 bg-slate-50/50">
+          <div className="mx-auto max-w-md w-full rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-card">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#060C18] text-[#C5A059] shadow-sm">
+              <Lock className="h-8 w-8 text-[#C5A059]" />
+            </div>
+            <h2 className="font-heading text-2xl font-extrabold text-[#060C18] mt-5">
+              Sign In to View Property Details
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
+              Please sign in with your mobile number to view complete owner-verified property details, high-resolution photos, society amenities, and schedule guided home tours.
+            </p>
+            <Button
+              variant="gold"
+              onClick={() => openAuthModal(`/properties/${propertyId}`)}
+              className="w-full mt-6 h-12 font-bold shadow-gold text-sm"
+            >
+              Sign In with Mobile
+            </Button>
+            <div className="mt-4">
+              <Link
+                href="/properties"
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                ← Back to Browse Properties
+              </Link>
+            </div>
+          </div>
+        </div>
+        {onboardingNoticeModal}
+      </>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <Skeleton className="h-8 w-1/3" />
-        <Skeleton className="aspect-[16/9] w-full max-h-[500px] rounded-3xl" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-32 w-full" />
+      <>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="aspect-[16/9] w-full max-h-[500px] rounded-3xl" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+            <Skeleton className="h-64 w-full rounded-2xl" />
           </div>
-          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
-      </div>
+        {onboardingNoticeModal}
+      </>
     );
   }
 
@@ -485,7 +542,7 @@ export default function PropertyDetailPage() {
                   }}
                   className="w-full justify-center text-sm font-bold border-[#C5A059] text-[#0F1E36] hover:bg-[#F4EBD9]/40 bg-gradient-to-r from-[#F4EBD9]/20 to-white shadow-sm"
                 >
-                  <Sparkles className="mr-2 h-4 w-4 text-[#C5A059]" /> Finalize Property
+                  <Sparkles className="mr-2 h-4 w-4 text-[#C5A059]" /> Request / Finalize Property
                 </Button>
               )}
             </div>
@@ -669,6 +726,9 @@ export default function PropertyDetailPage() {
           }}
         />
       )}
+
+      {/* Pre-Launch / Onboarding Notice Modal */}
+      {onboardingNoticeModal}
     </div>
   );
 }

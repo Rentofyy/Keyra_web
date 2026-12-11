@@ -60,6 +60,11 @@ export function PropertyFinalizationModal({
   const [checkoutData, setCheckoutData] = useState<FinalizationCheckoutData | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingVerificationPayload, setPendingVerificationPayload] = useState<FinalizationVerifyPayload | null>(null);
+  const [preferredMoveInDate, setPreferredMoveInDate] = useState<string>("");
+  const [requestNotes, setRequestNotes] = useState<string>("");
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+  const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
 
   const rent = property.monthlyRent || property.rentAmount || 0;
   const deposit = property.securityDeposit || property.depositAmount || 0;
@@ -141,14 +146,17 @@ export function PropertyFinalizationModal({
       .get<PropertyFinalizationData>(`/tenant/properties/${property.id}/finalization-status`)
       .then((res) => {
         if (!isMounted) return;
-        if (res.data && res.data.status === "COMPLETED") {
-          setFinalizationData(res.data);
+        const data = res.data;
+        if (data && data.status === "COMPLETED") {
+          setFinalizationData(data);
           if (typeof window !== "undefined") {
             sessionStorage.removeItem(storageKey);
           }
+        } else if (data && data.requiresApproval && !data.canPayNow) {
+          setFinalizationData(data);
+          setCheckoutData(null);
         } else {
-          setFinalizationData(null);
-          // If not completed, initiate checkout to fetch authoritative fee breakdown
+          setFinalizationData(data || null);
           fetchCheckoutCalculation(true);
         }
       })
@@ -171,6 +179,81 @@ export function PropertyFinalizationModal({
     setUseWallet(enabled);
     fetchCheckoutCalculation(enabled);
   };
+
+  const handleRequestApproval = async () => {
+    if (isSubmittingRequest) return;
+    setIsSubmittingRequest(true);
+    setErrorMessage(null);
+    try {
+      const payload: Record<string, string> = {};
+      if (preferredMoveInDate) payload.preferredMoveInDate = preferredMoveInDate;
+      if (requestNotes.trim()) payload.notes = requestNotes.trim();
+      const res = await apiClient.post<PropertyFinalizationData>(
+        `/tenant/properties/${property.id}/finalize/request`,
+        Object.keys(payload).length > 0 ? payload : undefined
+      );
+      setFinalizationData(res.data);
+      if (res.data?.canPayNow) {
+        await fetchCheckoutCalculation(useWallet);
+      }
+    } catch (err: any) {
+      setErrorMessage(
+        err.response?.data?.message || "Failed to submit finalization request. Please try again."
+      );
+    } finally {
+      setIsSubmittingRequest(false);
+    }
+  };
+
+  const refreshApprovalStatus = useCallback(
+    async (silent = false) => {
+      if (isRefreshingStatus) return;
+      setIsRefreshingStatus(true);
+      if (!silent) {
+        setErrorMessage(null);
+        setStatusFeedback(null);
+      }
+      try {
+        const res = await apiClient.get<PropertyFinalizationData>(
+          `/tenant/properties/${property.id}/finalization-status`
+        );
+        setFinalizationData(res.data);
+        if (res.data?.canPayNow) {
+          setStatusFeedback("Approved! Your 24-hour ₹9,999 payment window is now open.");
+          await fetchCheckoutCalculation(useWallet);
+        } else if (
+          !silent &&
+          (res.data?.status === "APPROVAL_PENDING" ||
+            res.data?.dealStatus === "APPROVAL_PENDING")
+        ) {
+          setStatusFeedback(
+            "Still under review — admin is confirming availability with the owner."
+          );
+        }
+      } catch (err: any) {
+        if (!silent) {
+          setErrorMessage(err.response?.data?.message || "Could not refresh status.");
+        }
+      } finally {
+        setIsRefreshingStatus(false);
+      }
+    },
+    [fetchCheckoutCalculation, isRefreshingStatus, property.id, useWallet]
+  );
+
+  // Auto-poll every 15s while modal is open in APPROVAL_PENDING state
+  useEffect(() => {
+    const isPending =
+      isOpen &&
+      (finalizationData?.status === "APPROVAL_PENDING" ||
+        finalizationData?.dealStatus === "APPROVAL_PENDING");
+    if (!isPending) return;
+
+    const timer = setInterval(() => {
+      refreshApprovalStatus(true);
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [isOpen, finalizationData?.status, finalizationData?.dealStatus, refreshApprovalStatus]);
 
 
   // Perform authoritative backend verification
@@ -346,7 +429,7 @@ export function PropertyFinalizationModal({
 
   const handleClose = () => {
     // If pending payment was initiated but not completed, release wallet funds
-    if (checkoutData?.orderId && !finalizationData) {
+    if (checkoutData?.orderId && finalizationData?.status !== "COMPLETED") {
       handleCancelPendingCheckout();
     }
     onClose();
@@ -718,7 +801,7 @@ export function PropertyFinalizationModal({
               </div>
             </div>
 
-            {/* Action CTA */}
+            {/* Action CTA / Approval Workflow */}
             {pendingVerificationPayload ? (
               <Button
                 variant="gold"
@@ -736,40 +819,147 @@ export function PropertyFinalizationModal({
                   </>
                 )}
               </Button>
-            ) : checkoutData?.isWalletOnly ? (
-              <Button
-                variant="gold"
-                onClick={handleProceedToPayment}
-                disabled={isProcessingPayment || isInitiating}
-                className="w-full justify-center h-12 text-sm font-bold shadow-gold"
-              >
-                {isProcessingPayment ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Confirming Wallet Settlement...
-                  </>
-                ) : (
-                  <>
-                    Finalize with Wallet Cash (₹0 Payable) <ArrowRight className="ml-2 h-4 w-4" />
-                  </>
+            ) : finalizationData?.propertyAlreadyRented ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800">
+                This property is already rented out or unavailable for finalization.
+              </div>
+            ) : finalizationData?.status === "APPROVAL_PENDING" ||
+              finalizationData?.dealStatus === "APPROVAL_PENDING" ? (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+                <div>
+                  <p className="text-xs font-extrabold text-amber-900">
+                    Availability Verification Pending
+                  </p>
+                  <p className="text-[11px] text-amber-800 mt-1 leading-relaxed">
+                    We received your request. KEYRA admin is confirming with the owner that this flat has not been rented offline. Payment of ₹9,999 will unlock for 24 hours once approved.
+                  </p>
+                </div>
+                {statusFeedback && (
+                  <p className="text-[11px] font-semibold text-amber-900 bg-amber-100/80 rounded-lg px-2.5 py-1.5">
+                    {statusFeedback}
+                  </p>
                 )}
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => refreshApprovalStatus(false)}
+                  disabled={isRefreshingStatus}
+                  className="w-full justify-center h-9 text-xs font-bold border-amber-400 text-amber-900 hover:bg-amber-100"
+                >
+                  <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshingStatus ? "animate-spin" : ""}`} />
+                  {isRefreshingStatus ? "Checking..." : "Refresh Status"}
+                </Button>
+              </div>
+            ) : finalizationData?.requiresApproval && !finalizationData?.canPayNow ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                {(finalizationData?.status === "APPROVAL_REJECTED" ||
+                  finalizationData?.dealStatus === "APPROVAL_REJECTED") && (
+                  <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-800">
+                    <strong className="block">Previous Request Declined</strong>
+                    <span>{finalizationData.rejectionReason || "Property was marked unavailable."}</span>
+                  </div>
+                )}
+                {(finalizationData?.status === "APPROVAL_EXPIRED" ||
+                  finalizationData?.dealStatus === "APPROVAL_EXPIRED") && (
+                  <div className="rounded-lg border border-orange-200 bg-orange-50 p-3 text-[11px] text-orange-800">
+                    Your 24-hour payment approval window expired. Submit a fresh request below.
+                  </div>
+                )}
+                <div>
+                  <p className="text-xs font-extrabold text-[#0F1E36]">
+                    Step 1: Request Availability Check (₹0 Now)
+                  </p>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Submit a free request first. KEYRA admin confirms with the owner before unlocking the ₹9,999 closure payment.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Preferred Move-In (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={preferredMoveInDate}
+                      onChange={(e) => setPreferredMoveInDate(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Note (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={requestNotes}
+                      onChange={(e) => setRequestNotes(e.target.value)}
+                      placeholder="Visited today, ready to close"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="gold"
+                  onClick={handleRequestApproval}
+                  disabled={isSubmittingRequest}
+                  className="w-full justify-center h-11 text-sm font-bold shadow-gold"
+                >
+                  {isSubmittingRequest ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting Request...
+                    </>
+                  ) : (
+                    <>
+                      Request Property Finalization <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </div>
             ) : (
-              <Button
-                variant="gold"
-                onClick={handleProceedToPayment}
-                disabled={isProcessingPayment || isInitiating || !checkoutData}
-                className="w-full justify-center h-12 text-sm font-bold shadow-gold"
-              >
-                {isProcessingPayment ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing Payment...
-                  </>
-                ) : (
-                  <>
-                    Proceed to Pay ₹{checkoutData && checkoutData.gatewayPayable != null ? checkoutData.gatewayPayable.toLocaleString("en-IN") : "9,999"} <ArrowRight className="ml-2 h-4 w-4" />
-                  </>
+              <>
+                {finalizationData?.requiresApproval && finalizationData?.approvalExpiresAt && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                    <strong>Admin Verified Available!</strong> Pay before{" "}
+                    {new Date(finalizationData.approvalExpiresAt).toLocaleString("en-IN")} to lock this property.
+                  </div>
                 )}
-              </Button>
+                {checkoutData?.isWalletOnly ? (
+                  <Button
+                    variant="gold"
+                    onClick={handleProceedToPayment}
+                    disabled={isProcessingPayment || isInitiating}
+                    className="w-full justify-center h-12 text-sm font-bold shadow-gold"
+                  >
+                    {isProcessingPayment ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Confirming Wallet Settlement...
+                      </>
+                    ) : (
+                      <>
+                        Finalize with Wallet Cash (₹0 Payable) <ArrowRight className="ml-2 h-4 w-4" />
+                      </>
+                    )}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="gold"
+                    onClick={handleProceedToPayment}
+                    disabled={isProcessingPayment || isInitiating || !checkoutData}
+                    className="w-full justify-center h-12 text-sm font-bold shadow-gold"
+                  >
+                    {isProcessingPayment ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing Payment...
+                      </>
+                    ) : (
+                      <>
+                        Proceed to Pay ₹{checkoutData && checkoutData.gatewayPayable != null ? checkoutData.gatewayPayable.toLocaleString("en-IN") : "9,999"} <ArrowRight className="ml-2 h-4 w-4" />
+                      </>
+                    )}
+                  </Button>
+                )}
+              </>
             )}
 
             <p className="text-[10px] text-center text-slate-400">
