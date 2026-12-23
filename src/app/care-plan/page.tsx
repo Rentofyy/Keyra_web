@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth-store";
+import { trackPlanInterest } from "@/lib/growth-api";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -24,6 +27,18 @@ import {
 } from "lucide-react";
 
 export default function CarePlanPage() {
+  const { user } = useAuthStore();
+
+  useEffect(() => {
+    if (user?.id) {
+      trackPlanInterest({
+        planCode: "OWNER_CARE",
+        audience: "OWNER",
+        eventType: "PLAN_VIEWED",
+      });
+    }
+  }, [user?.id]);
+
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       {/* Hero Section */}

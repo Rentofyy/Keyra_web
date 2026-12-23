@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Mail, Phone, MapPin, Clock, ShieldCheck, CheckCircle2, Send } from "lucide-react";
+import { ChevronLeft, Mail, Phone, MapPin, Clock, ShieldCheck, CheckCircle2, Send, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { KEYRA_WHATSAPP_DISPLAY, getKeyraWhatsAppUrl } from "@/lib/constants";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -87,6 +88,21 @@ export default function ContactPage() {
                   <br />
                   <a href="tel:+919699720798" className="text-slate-600 hover:underline">
                     +91 9699720798
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <MessageCircle className="h-5 w-5 text-[#25D366] shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block text-slate-900 font-bold">Instant WhatsApp Support</strong>
+                  <a
+                    href={getKeyraWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 mt-1 rounded-lg bg-[#25D366]/10 px-2.5 py-1 text-emerald-700 font-bold hover:bg-[#25D366]/20 transition-colors"
+                  >
+                    Chat on WhatsApp ({KEYRA_WHATSAPP_DISPLAY})
                   </a>
                 </div>
               </div>

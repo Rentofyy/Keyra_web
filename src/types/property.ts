@@ -40,6 +40,15 @@ export interface PropertySummary {
   superBuiltUpAreaSqFt?: number | null;
   propertyCategory?: string | null;
   category?: string | null;
+  transactionType?: string | null;
+  occupancyType?: string | null;
+  foodInclusion?: string | null;
+  rules?: string | null;
+  contactInfo?: {
+    ownerName?: string | null;
+    ownerPhone?: string | null;
+    contactUnlocked?: boolean;
+  } | null;
   status?: string | null;
   verificationStatus?: string | null;
   primaryPhotoUrl?: string | null;
@@ -127,11 +136,14 @@ export interface FinalizationCheckoutData {
   propertyId: string;
   propertyTitle: string;
   isWalletOnly: boolean;
+  promoDiscount?: number;
+  promoCode?: string | null;
 }
 
 export interface FinalizationInitiatePayload {
   useWallet?: boolean;
   walletOnly?: boolean;
+  promoCode?: string | null;
 }
 
 export interface FinalizationVerifyPayload {

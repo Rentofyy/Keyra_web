@@ -48,3 +48,13 @@ export const PUNE_COORDINATES = {
   lng: 73.7667,
   zoom: 13,
 };
+
+export const KEYRA_WHATSAPP_NUMBER = "918446523969";
+export const KEYRA_WHATSAPP_DISPLAY = "+91 84465 23969";
+export const KEYRA_WHATSAPP_DEFAULT_MESSAGE =
+  "Hi KEYRA team, I need assistance on the KEYRA website.";
+
+export function getKeyraWhatsAppUrl(message: string = KEYRA_WHATSAPP_DEFAULT_MESSAGE): string {
+  return `https://wa.me/${KEYRA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+

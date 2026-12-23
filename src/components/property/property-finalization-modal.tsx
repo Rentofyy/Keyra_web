@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import { trackPlanInterest } from "@/lib/growth-api";
 import {
   PropertyDetail,
   PropertyFinalizationData,
@@ -65,6 +66,10 @@ export function PropertyFinalizationModal({
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
   const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState<string>("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [promoFeedback, setPromoFeedback] = useState<{ text: string; isError: boolean } | null>(null);
+  const trackedPlanViewRef = useRef(false);
 
   const rent = property.monthlyRent || property.rentAmount || 0;
   const deposit = property.securityDeposit || property.depositAmount || 0;
@@ -73,13 +78,15 @@ export function PropertyFinalizationModal({
 
   // Initiate or refresh server-calculated checkout order & wallet breakdown
   const fetchCheckoutCalculation = useCallback(
-    async (walletPreference: boolean) => {
+    async (walletPreference: boolean, promoOverride?: string | null) => {
       setIsInitiating(true);
       setErrorMessage(null);
+      const effectivePromo = promoOverride !== undefined ? promoOverride : appliedPromoCode;
       try {
         const payload: FinalizationInitiatePayload = {
           useWallet: walletPreference,
           walletOnly: false,
+          promoCode: effectivePromo || undefined,
         };
         const res = await apiClient.post<FinalizationCheckoutData>(
           `/tenant/properties/${property.id}/finalize/initiate`,
@@ -87,8 +94,23 @@ export function PropertyFinalizationModal({
         );
         setCheckoutData(res.data);
         setIsLegacyMode(false);
+        if (res.data?.promoCode && (res.data?.promoDiscount ?? 0) > 0) {
+          setAppliedPromoCode(res.data.promoCode);
+          setPromoFeedback({
+            text: `${res.data.promoCode} applied (-₹${res.data.promoDiscount?.toLocaleString("en-IN")})`,
+            isError: false,
+          });
+        }
       } catch (err: any) {
         console.error("Failed to initiate property finalization checkout:", err);
+        if (effectivePromo) {
+          setAppliedPromoCode(null);
+          setPromoFeedback({
+            text: err.response?.data?.message || "Invalid promo code.",
+            isError: true,
+          });
+          return;
+        }
         if (err.response?.status === 404) {
           // Backend is running legacy single-phase API (e.g. deployed Cloud Run container)
           // Gracefully initialize standard ₹9,999 checkout state for backwards-compatibility
@@ -119,7 +141,7 @@ export function PropertyFinalizationModal({
         setIsInitiating(false);
       }
     },
-    [property.id, property.title]
+    [property.id, property.title, appliedPromoCode]
   );
 
   // Check existing finalization status on open
@@ -157,6 +179,15 @@ export function PropertyFinalizationModal({
           setCheckoutData(null);
         } else {
           setFinalizationData(data || null);
+          if (!trackedPlanViewRef.current) {
+            trackedPlanViewRef.current = true;
+            trackPlanInterest({
+              planCode: "TENANT_FINALIZATION",
+              propertyId: property.id,
+              audience: "TENANT",
+              eventType: "PLAN_VIEWED",
+            });
+          }
           fetchCheckoutCalculation(true);
         }
       })
@@ -377,6 +408,12 @@ export function PropertyFinalizationModal({
         modal: {
           ondismiss: () => {
             // User closed Razorpay dialog without paying
+            trackPlanInterest({
+              planCode: "TENANT_FINALIZATION",
+              propertyId: property.id,
+              audience: "TENANT",
+              eventType: "CHECKOUT_DROPPED",
+            });
             setIsProcessingPayment(false);
           },
         },
@@ -679,6 +716,58 @@ export function PropertyFinalizationModal({
                   </div>
                 </div>
               )}
+
+              {/* Promo Code Input */}
+              <div className="rounded-xl border border-slate-200 bg-white/80 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-800">Have a Promo Code?</span>
+                  {(checkoutData?.promoDiscount ?? 0) > 0 && checkoutData?.promoCode && (
+                    <span className="text-xs font-extrabold text-emerald-700">
+                      - ₹{checkoutData.promoDiscount?.toLocaleString("en-IN")} ({checkoutData.promoCode})
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    disabled={!!appliedPromoCode || isInitiating}
+                    placeholder="Enter code (e.g. KEYRA500)"
+                    className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#060C18]/20"
+                  />
+                  {!appliedPromoCode ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isInitiating || !promoInput.trim()}
+                      onClick={() => fetchCheckoutCalculation(useWallet, promoInput.trim().toUpperCase())}
+                    >
+                      Apply
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isInitiating}
+                      onClick={() => {
+                        setPromoInput("");
+                        setAppliedPromoCode(null);
+                        setPromoFeedback(null);
+                        fetchCheckoutCalculation(useWallet, "");
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                {promoFeedback && (
+                  <p className={`text-[11px] font-semibold ${promoFeedback.isError ? "text-rose-600" : "text-emerald-700"}`}>
+                    {promoFeedback.text}
+                  </p>
+                )}
+              </div>
 
               {/* Final Amount Payable */}
               <div className="flex justify-between items-center pt-1">

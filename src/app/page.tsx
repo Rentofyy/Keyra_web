@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api-client";
@@ -11,6 +11,7 @@ import {
   KeyraValueShowcase,
   KeyraWelcomeDialog,
 } from "@/components/home/keyra-value-showcase";
+import { HomePromoPopup } from "@/components/home/home-promo-popup";
 import { normalizeProperty } from "@/lib/property-helper";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,14 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState("RESIDENTIAL");
   const [searchBhk, setSearchBhk] = useState("");
   const [overviewOpen, setOverviewOpen] = useState(false);
+  const [promoReady, setPromoReady] = useState(false);
+
+  // If welcome dialog was already dismissed earlier in this session, show POPUP ad immediately
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("keyra_welcome_popup_seen") === "1") {
+      setPromoReady(true);
+    }
+  }, []);
 
   // Fetch featured / live properties from backend
   const { data: properties, isLoading } = useQuery<PropertySummary[]>({
@@ -69,8 +78,12 @@ export default function HomePage() {
       {/* Opening KEYRA Value Overview Dialog */}
       <KeyraWelcomeDialog
         forceOpen={overviewOpen}
-        onDismiss={() => setOverviewOpen(false)}
+        onDismiss={() => {
+          setOverviewOpen(false);
+          setPromoReady(true);
+        }}
       />
+      <HomePromoPopup readyToShow={promoReady} />
 
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#060C18] via-[#0A1528] to-[#060C18] text-white py-10 sm:py-16 lg:py-20">

@@ -71,14 +71,17 @@ function PropertiesContent() {
     }
   }, [searchParams, locality, bhk, searchQuery, setLocality, setBhk, setSearchQuery]);
 
-  // If user navigated to Coliving, PG, or Commercial, show dedicated Coming Soon UI immediately without querying backend
-  if (isColiving || isCommercial || isPg) {
-    return (
-      <CategoryComingSoon
-        category={isColiving ? "COLIVING" : isCommercial ? "COMMERCIAL" : "PG"}
-      />
-    );
+  // Keep Commercial on Coming Soon; keep PG & Coliving / Flatmates enabled for tenants
+  if (isCommercial) {
+    return <CategoryComingSoon category="COMMERCIAL" />;
   }
+
+  const effectiveCategory = isColiving || isPg ? "PG_HOSTEL" : category;
+  const headingLabel = isColiving
+    ? "Co-Living & Flatmates in Pune West"
+    : isPg
+    ? "PG & Hostel Accommodations in Pune West"
+    : "Properties for Rent in Pune West";
 
   return (
     <ResidentialPropertiesView
@@ -92,7 +95,8 @@ function PropertiesContent() {
       maxRent={maxRent}
       furnishingStatus={furnishingStatus}
       tenantPreference={tenantPreference}
-      category={category}
+      category={effectiveCategory}
+      headingLabel={headingLabel}
       sortBy={sortBy}
       setSortBy={setSortBy}
       resetFilters={resetFilters}
@@ -116,6 +120,7 @@ function ResidentialPropertiesView({
   furnishingStatus,
   tenantPreference,
   category,
+  headingLabel,
   sortBy,
   setSortBy,
   resetFilters,
@@ -188,7 +193,12 @@ function ResidentialPropertiesView({
       }
 
       if (category) {
-        params.set("category", category);
+        if (category === "PG_HOSTEL") {
+          params.set("categoryGroup", "PG");
+          params.set("propertyCategory", "PG_HOSTEL");
+        } else {
+          params.set("category", category);
+        }
       }
 
       try {
@@ -333,7 +343,7 @@ function ResidentialPropertiesView({
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#060C18]">
-            Properties for Rent in Pune West
+            {headingLabel || "Properties for Rent in Pune West"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Showing <span className="font-bold text-[#060C18]">{totalCount}</span> verified homes with 0% brokerage

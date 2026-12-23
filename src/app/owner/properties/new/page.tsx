@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import { PromoValidationResponse, trackPlanInterest, validatePromoCode } from "@/lib/growth-api";
 import { PUNE_WEST_LOCALITIES } from "@/lib/constants";
 import { formatBhk } from "@/lib/property-helper";
 import { loadRazorpayScript, getActiveRazorpayKeyId } from "@/lib/utils";
@@ -150,6 +151,20 @@ export default function NewPropertyWizardPage() {
   // Confirmation Modal
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [tempModalPlan, setTempModalPlan] = useState<PlanDefinition>(CANONICAL_PLANS[2]);
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [promoValidation, setPromoValidation] = useState<PromoValidationResponse | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+  useEffect(() => {
+    if (isConfirmModalOpen && tempModalPlan.price > 0) {
+      trackPlanInterest({
+        planCode: tempModalPlan.code,
+        audience: "OWNER",
+        eventType: "PLAN_VIEWED",
+      });
+    }
+  }, [isConfirmModalOpen, tempModalPlan.code, tempModalPlan.price]);
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -173,21 +188,16 @@ export default function NewPropertyWizardPage() {
   const [furnishingStatus, setFurnishingStatus] = useState("SEMI_FURNISHED");
   const [buildingStructure, setBuildingStructure] = useState("MID_RISE");
   const [documentType, setDocumentType] = useState("UTILITY_BILL");
-  const [carpetAreaSqft, setCarpetAreaSqft] = useState<number | "">(950);
-  const [floorNumber, setFloorNumber] = useState<number | "">(4);
-  const [totalFloors, setTotalFloors] = useState<number | "">(12);
-  const [rentAmount, setRentAmount] = useState<number | "">(28000);
-  const [depositAmount, setDepositAmount] = useState<number | "">(60000);
+  const [carpetAreaSqft, setCarpetAreaSqft] = useState<number | "">("");
+  const [floorNumber, setFloorNumber] = useState<number | "">("");
+  const [totalFloors, setTotalFloors] = useState<number | "">("");
+  const [rentAmount, setRentAmount] = useState<number | "">("");
+  const [depositAmount, setDepositAmount] = useState<number | "">("");
 
-  const [hasInverter, setHasInverter] = useState(true);
-  const [amenities, setAmenities] = useState<string[]>([
-    "Power Backup",
-    "Gated Security",
-    "Reserved Parking",
-    "Lift",
-  ]);
+  const [hasInverter, setHasInverter] = useState(false);
+  const [amenities, setAmenities] = useState<string[]>([]);
   const [description, setDescription] = useState("");
-  const [rules, setRules] = useState("Family or working professionals preferred.");
+  const [rules, setRules] = useState("");
 
   // Media
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
@@ -330,12 +340,16 @@ export default function NewPropertyWizardPage() {
           return;
         }
 
-        // Initiate checkout from backend with wallet discount if applicable
+        // Initiate checkout from backend with wallet discount & optional promo code
         let checkoutData: any = null;
         try {
           const checkoutRes = await apiClient.post<any>(
             `/owner/properties/${newId}/subscriptions/checkout`,
-            { planCode: planToConfirm.code, useWallet: true }
+            {
+              planCode: planToConfirm.code,
+              useWallet: true,
+              promoCode: promoValidation?.valid ? promoValidation.code : undefined,
+            }
           );
           checkoutData = checkoutRes.data;
         } catch (checkoutErr: any) {
@@ -346,7 +360,11 @@ export default function NewPropertyWizardPage() {
           try {
             const fallbackRes = await apiClient.post<any>(
               "/owner/subscriptions/checkout",
-              { planCode: planToConfirm.code, useWallet: true }
+              {
+                planCode: planToConfirm.code,
+                useWallet: true,
+                promoCode: promoValidation?.valid ? promoValidation.code : undefined,
+              }
             );
             checkoutData = fallbackRes.data;
           } catch (fbErr) {
@@ -416,6 +434,12 @@ export default function NewPropertyWizardPage() {
           },
           modal: {
             ondismiss: () => {
+              trackPlanInterest({
+                planCode: planToConfirm.code,
+                propertyId: newId,
+                audience: "OWNER",
+                eventType: "CHECKOUT_DROPPED",
+              });
               setIsConfirmModalOpen(false);
               const remainingWallet = walletCashBalance > 0 ? walletCashBalance : 500;
               setDismissedPaymentWarning(
@@ -1501,6 +1525,75 @@ export default function NewPropertyWizardPage() {
               </div>
             )}
 
+            {/* Promo Code Input for Paid Plans */}
+            {tempModalPlan.price > 0 && (
+              <div className="mx-3.5 sm:mx-6 mb-3 rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>Have a Promo Code?</span>
+                  {promoValidation?.valid && (
+                    <span className="text-emerald-700">
+                      {promoValidation.code}: -₹{promoValidation.discountAmount.toLocaleString("en-IN")}
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoCodeInput}
+                    onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                    disabled={!!promoValidation?.valid || isValidatingPromo}
+                    placeholder="Enter code (e.g. KEYRA500)"
+                    className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono uppercase"
+                  />
+                  {!promoValidation?.valid ? (
+                    <button
+                      type="button"
+                      disabled={isValidatingPromo || !promoCodeInput.trim()}
+                      onClick={async () => {
+                        setIsValidatingPromo(true);
+                        setPromoError(null);
+                        try {
+                          const res = await validatePromoCode({
+                            code: promoCodeInput,
+                            scope: "OWNER_PLAN",
+                            planCode: tempModalPlan.code,
+                            orderAmount: tempModalPlan.price,
+                          });
+                          if (res.valid) {
+                            setPromoValidation(res);
+                          } else {
+                            setPromoValidation(null);
+                            setPromoError(res.message || "Invalid promo code.");
+                          }
+                        } catch (err: any) {
+                          setPromoValidation(null);
+                          setPromoError(err.response?.data?.message || "Could not validate promo code.");
+                        } finally {
+                          setIsValidatingPromo(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#060C18] text-white text-xs font-bold disabled:opacity-50"
+                    >
+                      {isValidatingPromo ? "..." : "Apply"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPromoCodeInput("");
+                        setPromoValidation(null);
+                        setPromoError(null);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-bold"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                {promoError && <p className="text-[11px] font-semibold text-rose-600">{promoError}</p>}
+              </div>
+            )}
+
             {/* Modal Footer with Action Buttons */}
             <div className="p-3.5 sm:p-6 border-t border-slate-100 bg-slate-50/50 space-y-2">
               <button
@@ -1529,9 +1622,11 @@ export default function NewPropertyWizardPage() {
                   <>
                     <Lock className="h-4 w-4" />
                     <span>
-                      Pay ₹{(tempModalPlan.code === "OWNER_CARE" && walletCashBalance > 0
-                        ? tempModalPlan.price - Math.min(walletCashBalance, 500)
-                        : tempModalPlan.price
+                      Pay ₹{Math.max(
+                        1,
+                        (tempModalPlan.code === "OWNER_CARE" && walletCashBalance > 0
+                          ? tempModalPlan.price - Math.min(walletCashBalance, 500)
+                          : tempModalPlan.price) - (promoValidation?.valid ? promoValidation.discountAmount : 0)
                       ).toLocaleString("en-IN")} with Razorpay
                       {tempModalPlan.code === "OWNER_CARE" && walletCashBalance > 0 ? " (₹500 Wallet Cash Applied)" : ""}
                     </span>

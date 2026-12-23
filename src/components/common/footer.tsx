@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PUNE_WEST_LOCALITIES } from "@/lib/constants";
+import { PUNE_WEST_LOCALITIES, KEYRA_WHATSAPP_DISPLAY, getKeyraWhatsAppUrl } from "@/lib/constants";
 import { KeyraLogo } from "@/components/common/keyra-logo";
-import { ShieldCheck, MapPin, Phone, Mail, Award } from "lucide-react";
+import { ShieldCheck, MapPin, Mail, Award, MessageCircle } from "lucide-react";
 
 export function Footer() {
   const pathname = usePathname();
@@ -76,6 +76,17 @@ export function Footer() {
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-[#C5A059]" /> support@keyra.in
+              </p>
+              <p className="flex items-center gap-2">
+                <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" />
+                <a
+                  href={getKeyraWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  WhatsApp Support: {KEYRA_WHATSAPP_DISPLAY}
+                </a>
               </p>
             </div>
           </div>

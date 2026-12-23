@@ -65,6 +65,36 @@ export function formatFurnishing(furnishing?: string | null): string {
 }
 
 /**
+ * Returns true if the property is a PG, Hostel, Co-Living, or Flatmates listing.
+ * Evaluates live category, transactionType, and PG policy fields so admin edits
+ * switching an Apartment to PG/Co-Living adjust the UI automatically.
+ */
+export function isPgOrColivingProperty(property?: Partial<PropertySummary> | null): boolean {
+  if (!property) return false;
+  const cat = String(property.propertyCategory || property.category || "")
+    .trim()
+    .toUpperCase();
+  const tx = String(property.transactionType || "")
+    .trim()
+    .toUpperCase();
+  return (
+    cat === "PG_HOSTEL" ||
+    cat === "PG" ||
+    cat === "COLIVING" ||
+    cat === "CO_LIVING" ||
+    cat === "FLATMATES" ||
+    cat === "PG_FLATMATE" ||
+    cat === "PG_ACCOMMODATION" ||
+    tx === "PG" ||
+    tx === "COLIVING" ||
+    tx === "CO_LIVING" ||
+    tx === "FLATMATES" ||
+    Boolean(property.occupancyType) ||
+    Boolean(property.foodInclusion)
+  );
+}
+
+/**
  * Derives the micro-market locality from the property address or explicit locality field.
  */
 export function deriveLocality(address?: string | null, locality?: string | null): string {

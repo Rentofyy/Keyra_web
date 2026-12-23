@@ -16,11 +16,13 @@ import {
   deriveLocality,
   getPropertyPhotos,
   normalizeProperty,
+  isPgOrColivingProperty,
 } from "@/lib/property-helper";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PropertyFinalizationModal } from "@/components/property/property-finalization-modal";
+import { PgContactUnlockModal } from "@/components/property/pg-contact-unlock-modal";
 import {
   MapPin,
   ShieldCheck,
@@ -38,6 +40,7 @@ import {
   X,
   Loader2,
   Lock,
+  Phone,
 } from "lucide-react";
 
 export default function PropertyDetailPage() {
@@ -50,6 +53,8 @@ export default function PropertyDetailPage() {
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
   const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
   const [isFinalizedByMe, setIsFinalizedByMe] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isContactUnlocked, setIsContactUnlocked] = useState(false);
   const [isFav, setIsFav] = useState(false);
   const [onboardingNotice, setOnboardingNotice] = useState<{
     enabled: boolean;
@@ -70,17 +75,18 @@ export default function PropertyDetailPage() {
   const [isSchedulingVisit, setIsSchedulingVisit] = useState(false);
   const [visitBookedSuccess, setVisitBookedSuccess] = useState(false);
 
-  // Fetch full property details
+  // Fetch full property details (publicly readable so category & PG routing is known immediately)
   const { data: rawProperty, isLoading } = useQuery<PropertyDetail>({
-    queryKey: ["property-detail", propertyId],
+    queryKey: ["property-detail", propertyId, isAuthenticated],
     queryFn: async () => {
       const res = await apiClient.get<PropertyDetail>(`/properties/${propertyId}`);
       return res.data;
     },
-    enabled: !!propertyId && isAuthenticated,
+    enabled: !!propertyId,
   });
 
   const property = rawProperty ? (normalizeProperty(rawProperty) as PropertyDetail) : null;
+  const isPgOrColiving = isPgOrColivingProperty(property);
 
   // Fetch live onboarding notice popup config when opening property details
   useEffect(() => {
@@ -100,14 +106,18 @@ export default function PropertyDetailPage() {
       });
   }, [propertyId]);
 
-  // Prompt sign in only when onboarding notice is disabled
+  // Prompt sign in when onboarding notice is disabled OR property is an active PG / Co-Living listing
   useEffect(() => {
-    if (!isAuthenticated && propertyId && onboardingNotice && !onboardingNotice.enabled) {
+    if (
+      !isAuthenticated &&
+      propertyId &&
+      ((onboardingNotice && !onboardingNotice.enabled) || (property && isPgOrColiving))
+    ) {
       openAuthModal(`/properties/${propertyId}`);
     }
-  }, [isAuthenticated, propertyId, onboardingNotice, openAuthModal]);
+  }, [isAuthenticated, propertyId, onboardingNotice, property, isPgOrColiving, openAuthModal]);
 
-  // On mount or auth change, check favourite status
+  // On mount or auth change, check favourite, finalization & contact unlock status
   useEffect(() => {
     if (isAuthenticated && propertyId) {
       apiClient
@@ -115,6 +125,15 @@ export default function PropertyDetailPage() {
         .then((res) => {
           if (res.data?.isFavourite !== undefined) {
             setIsFav(res.data.isFavourite);
+          }
+        })
+        .catch(() => {});
+
+      apiClient
+        .get<{ contactUnlocked: boolean }>(`/tenant/properties/${propertyId}/contact-status`)
+        .then((res) => {
+          if (res.data?.contactUnlocked === true) {
+            setIsContactUnlocked(true);
           }
         })
         .catch(() => {});
@@ -167,8 +186,13 @@ export default function PropertyDetailPage() {
     });
   };
 
-  const onboardingNoticeModal =
-    onboardingNotice?.enabled && !isNoticeDismissed ? (
+  const shouldShowResidentialNotice =
+    Boolean(onboardingNotice?.enabled) &&
+    !isNoticeDismissed &&
+    !isLoading &&
+    !isPgOrColiving;
+
+  const onboardingNoticeModal = shouldShowResidentialNotice && onboardingNotice ? (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
         <div className="w-full max-w-md rounded-2xl border border-[#C5A059]/40 bg-white p-6 text-center shadow-2xl space-y-4">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F1E36] text-[#C5A059] border border-[#C5A059]">
@@ -468,6 +492,39 @@ export default function PropertyDetailPage() {
             </div>
           )}
 
+          {/* PG & Co-Living Specifics */}
+          {isPgOrColiving && (property.occupancyType || property.foodInclusion || property.rules) && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card space-y-3">
+              <h3 className="font-heading text-lg font-bold text-[#0F1E36]">
+                PG &amp; Co-Living Specifications
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {property.occupancyType && (
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="font-bold uppercase text-slate-400 block">Sharing / Occupancy</span>
+                    <span className="text-sm font-bold text-[#0F1E36]">
+                      {String(property.occupancyType).replace(/_/g, " ")}
+                    </span>
+                  </div>
+                )}
+                {property.foodInclusion && (
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="font-bold uppercase text-slate-400 block">Meals / Food</span>
+                    <span className="text-sm font-bold text-[#0F1E36]">
+                      {String(property.foodInclusion).replace(/_/g, " ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+              {property.rules && (
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-700">
+                  <span className="font-bold uppercase text-slate-400 block mb-1">House Rules</span>
+                  {property.rules}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Trust & Guarantee Box */}
           <div className="rounded-2xl border border-[#006A61]/20 bg-[#E6F5F3]/50 p-6 flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#006A61] text-white">
@@ -475,10 +532,12 @@ export default function PropertyDetailPage() {
             </div>
             <div>
               <h4 className="font-heading text-base font-bold text-[#006A61]">
-                KEYRA Physical Condition Guarantee
+                {isPgOrColiving ? "KEYRA Direct Host Verification" : "KEYRA Physical Condition Guarantee"}
               </h4>
               <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                This property has been physically inspected by our field executives. Rental agreement, police verification, and move-in condition audit are guaranteed under our zero-brokerage model.
+                {isPgOrColiving
+                  ? "This PG / Co-living listing is verified by KEYRA with zero brokerage. Unlock owner/host contact directly to coordinate your stay."
+                  : "This property has been physically inspected by our field executives. Rental agreement, police verification, and move-in condition audit are guaranteed under our zero-brokerage model."}
               </p>
             </div>
           </div>
@@ -505,45 +564,74 @@ export default function PropertyDetailPage() {
             </div>
 
             <div className="border-t border-slate-100 pt-4 space-y-3">
-              {/* Primary CTA: Schedule Visit */}
-              <Button
-                variant="gold"
-                size="lg"
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    openAuthModal();
-                    return;
-                  }
-                  setIsVisitModalOpen(true);
-                }}
-                className="w-full justify-center text-sm font-bold shadow-gold"
-              >
-                <Calendar className="mr-2 h-4 w-4" /> Schedule Physical Visit (₹39)
-              </Button>
-              <p className="text-[11px] text-center text-slate-500 font-medium">
-                ₹39 / visit or ₹99 (3 Visits) • 30 Days Validity • Guided tour by KEYRA executive
-              </p>
-
-              {/* Secondary CTA: Finalize Property */}
-              {isFinalizedByMe ? (
-                <div className="w-full text-center py-3 px-4 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
-                  <ShieldCheck className="h-4 w-4 text-[#006A61]" /> Property Finalized by You
-                </div>
+              {isPgOrColiving ? (
+                <>
+                  <Button
+                    variant="gold"
+                    size="lg"
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        openAuthModal(`/properties/${propertyId}`);
+                        return;
+                      }
+                      setIsContactModalOpen(true);
+                    }}
+                    className={`w-full justify-center text-sm font-bold ${
+                      isContactUnlocked
+                        ? "!bg-emerald-600 !text-white hover:!bg-emerald-700"
+                        : "shadow-gold"
+                    }`}
+                  >
+                    <Phone className="mr-2 h-4 w-4" />
+                    {isContactUnlocked ? "View Contact Number" : "Get Contact Number"}
+                  </Button>
+                  <p className="text-[11px] text-center text-slate-500 font-medium">
+                    Connect directly with verified PG / Flatmates host • 0% Brokerage
+                  </p>
+                </>
               ) : (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={() => {
-                    if (!isAuthenticated) {
-                      openAuthModal(`/properties/${propertyId}`);
-                      return;
-                    }
-                    setIsFinalizeModalOpen(true);
-                  }}
-                  className="w-full justify-center text-sm font-bold border-[#C5A059] text-[#0F1E36] hover:bg-[#F4EBD9]/40 bg-gradient-to-r from-[#F4EBD9]/20 to-white shadow-sm"
-                >
-                  <Sparkles className="mr-2 h-4 w-4 text-[#C5A059]" /> Request / Finalize Property
-                </Button>
+                <>
+                  {/* Primary CTA: Schedule Visit */}
+                  <Button
+                    variant="gold"
+                    size="lg"
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        openAuthModal();
+                        return;
+                      }
+                      setIsVisitModalOpen(true);
+                    }}
+                    className="w-full justify-center text-sm font-bold shadow-gold"
+                  >
+                    <Calendar className="mr-2 h-4 w-4" /> Schedule Physical Visit (₹39)
+                  </Button>
+                  <p className="text-[11px] text-center text-slate-500 font-medium">
+                    ₹39 / visit or ₹99 (3 Visits) • 30 Days Validity • Guided tour by KEYRA executive
+                  </p>
+
+                  {/* Secondary CTA: Finalize Property */}
+                  {isFinalizedByMe ? (
+                    <div className="w-full text-center py-3 px-4 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                      <ShieldCheck className="h-4 w-4 text-[#006A61]" /> Property Finalized by You
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          openAuthModal(`/properties/${propertyId}`);
+                          return;
+                        }
+                        setIsFinalizeModalOpen(true);
+                      }}
+                      className="w-full justify-center text-sm font-bold border-[#C5A059] text-[#0F1E36] hover:bg-[#F4EBD9]/40 bg-gradient-to-r from-[#F4EBD9]/20 to-white shadow-sm"
+                    >
+                      <Sparkles className="mr-2 h-4 w-4 text-[#C5A059]" /> Request / Finalize Property
+                    </Button>
+                  )}
+                </>
               )}
             </div>
 
@@ -712,8 +800,8 @@ export default function PropertyDetailPage() {
         </div>
       )}
 
-      {/* Property Finalization Modal */}
-      {property && (
+      {/* Property Finalization Modal (Residential only) */}
+      {property && !isPgOrColiving && (
         <PropertyFinalizationModal
           isOpen={isFinalizeModalOpen}
           onClose={() => setIsFinalizeModalOpen(false)}
@@ -724,6 +812,16 @@ export default function PropertyDetailPage() {
             queryClient.invalidateQueries({ queryKey: ["featured-properties"] });
             queryClient.invalidateQueries({ queryKey: ["map-properties"] });
           }}
+        />
+      )}
+
+      {/* PG / Co-Living / Flatmates Contact Unlock & Plan Modal */}
+      {property && isPgOrColiving && (
+        <PgContactUnlockModal
+          isOpen={isContactModalOpen}
+          onClose={() => setIsContactModalOpen(false)}
+          property={property}
+          onUnlocked={() => setIsContactUnlocked(true)}
         />
       )}
 

@@ -6,6 +6,7 @@ import { AuthProvider } from "@/providers/auth-provider";
 import { Navbar } from "@/components/common/navbar";
 import { Footer } from "@/components/common/footer";
 import { MobileNav } from "@/components/common/mobile-nav";
+import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { AuthModal } from "@/components/auth/auth-modal";
 
 const inter = Inter({
@@ -54,6 +55,7 @@ export default function RootLayout({
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
+            <WhatsAppFloat />
             <MobileNav />
             <AuthModal />
           </AuthProvider>
